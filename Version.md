@@ -3,6 +3,7 @@
 
 [vpprotocol_1.2.6.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.6.0.jar)  
 >*修改了读取运动模式仅读取一次的bug
+>*修改了部分Api的doc描述  
 
 [vpprotocol_1.2.5.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.5.0.jar)
 
