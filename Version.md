@@ -4,7 +4,7 @@
 
 
 因SDK前期设计的不合理，为了保证内部的枚举类不被混淆，且保持类名的统一，
-此将部分com.veepoo.protocol.operate包下的所有的内部枚举类转移到com.veepoo.protocol.model.enums包下。
+此次更新将在com.veepoo.protocol.operate包下的所有的内部枚举类全部转移到com.veepoo.protocol.model.enums包下。
 如果您使用到以下枚举，那么您将需要修改类名且重新导包
 
 
