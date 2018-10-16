@@ -1,9 +1,11 @@
 历史版本下载
 [vpprotocol_1.2.7.8.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.8.1.jar)  
 >*添加代码混淆
->*因SDK前期设计的不合理，为了保证内部的枚举类不被混淆，且保持类名的统一，
->*此将部分com.veepoo.protocol.operate包下的所有的内部枚举类转移到com.veepoo.protocol.model.enums包下。
->*如果您使用到以下枚举，那么您将需要修改类名且重新导包
+
+
+因SDK前期设计的不合理，为了保证内部的枚举类不被混淆，且保持类名的统一，
+此将部分com.veepoo.protocol.operate包下的所有的内部枚举类转移到com.veepoo.protocol.model.enums包下。
+如果您使用到以下枚举，那么您将需要修改类名且重新导包
 | 涉及的功能| 修改前 | 修改后 |
 | :------| :------:  | :------: |
 | 01.闹钟 | AlarmOperater.AOStatus | EAalarmStatus |
