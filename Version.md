@@ -8,7 +8,7 @@
 如果您使用到以下枚举，那么您将需要修改类名且重新导包
 
 
-| 涉及的功能| 修改前 | 修改后 |
+| 涉及的功能| 修改前<br>com.veepoo.protocol.operate.*| 修改后<br>com.veepoo.protocol.model.enums.* |
 | :------| :------:  | :------: |
 | 01.闹钟 | AlarmOperater.AOStatus | EAalarmStatus |
 | 02.血压模式 | BPModelOprate.BPStatus | EBPStatus |
