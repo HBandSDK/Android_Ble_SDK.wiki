@@ -1,8 +1,10 @@
-历史版本下载
+# 历史版本下载
 [vpprotocol_2.0.0.3.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_2.0.0.3.jar)  
 >*添加代码混淆
 
-注意：由1.x.x.x升级到2.x.x.x，需要修改以下内容
+## 注意：由1.x.x.x升级到2.x.x.x，需要修改以下内容
+
+
 因SDK前期设计的不合理，为了保证内部的枚举类不被混淆，且保持类名的统一，
 此次更新将在com.veepoo.protocol.operate包下的所有的内部枚举类全部转移到com.veepoo.protocol.model.enums包下。
 如果您使用到以下枚举，那么您将需要修改类名且重新导包
