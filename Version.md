@@ -1,8 +1,8 @@
 历史版本下载
-[vpprotocol_1.2.7.8.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.8.1.jar)  
+[vpprotocol_2.0.0.3.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_2.0.0.3.jar)  
 >*添加代码混淆
 
-
+注意：由1.x.x.x升级到2.x.x.x，需要修改以下内容
 因SDK前期设计的不合理，为了保证内部的枚举类不被混淆，且保持类名的统一，
 此次更新将在com.veepoo.protocol.operate包下的所有的内部枚举类全部转移到com.veepoo.protocol.model.enums包下。
 如果您使用到以下枚举，那么您将需要修改类名且重新导包
@@ -24,16 +24,11 @@
 | 12.血氧检测 | Spo2hDetectOperate.SPO2HStatus | ESPO2HStatus |
 | 13.女性 | WomenOperater.OperateStatus  | EWomenOprateStatus |
 
-[vpprotocol_1.2.7.1.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.7.1.jar)  
+[vpprotocol_1.2.7.1.jar
 >*更新了多国语言设置功能  
 
 
-[vpprotocol_1.2.6.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.6.0.jar)  
+[vpprotocol_1.2.6.0.jar]
 >*修改了读取运动模式仅读取一次的bug  
 >*修改了部分Api的doc描述  
 
-[vpprotocol_1.2.5.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.5.0.jar)
-
-[vpprotocol_1.2.4.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.4.0.jar)
-
-[vpprotocol_1.2.3.0.jar](https://github.com/HBandSDK/Android_Ble_SDK/blob/master/android_sdk_source/jar_core/vpprotocol_1.2.3.0.jar)
