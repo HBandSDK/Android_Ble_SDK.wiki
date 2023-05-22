@@ -161,7 +161,7 @@ connectDevice(mac,connectResponse,bleNotifyResponse)
 fun connectState(code:Int, profile:BleGattProfile, isOadModel:boolean);
 ```
 
-**INotifyResponse **- 设置数据监听的回调
+**INotifyResponse ** - 设置数据监听的回调
 
 ```kotlin
 /**
