@@ -1,6 +1,7 @@
-| 版本  	| 修改内容 	| 修改日期   	|
-|-------	|----------	|------------	|
-| 1.0.0 	| SDK初版  	| 2023.05.15 	|
+| 版本  | 修改内容                 | 修改日期   |
+| ----- | ------------------------ | ---------- |
+| 1.0.0 | SDK初版                  | 2023.05.15 |
+| 1.0.1 | 添加K系列的表盘与OTA文档 | 2023.05.26 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -2739,6 +2740,220 @@ VPOperateManager.getInstance().readSleepData({
 
 
 
+## 杰理设备认证
+
+#### 前提
+
+需为杰理设备，判断条件如下：
+
+```java
+VpSpGetUtil.getVpSpVariInstance(mContext).isJieLiDevice()
+或者
+VPOperateManager.getInstance().isJLDevice()
+```
+
+当设备芯片平台为杰理时，有以下功能需要通过杰理SDK实现（维亿魄手表SDK也集成了杰理SDK）：
+
+1. 照片表盘传输（只传输表盘照片和预览照片，不包含表盘元素设置）
+2. 市场表盘传输
+3. OTA升级
+
+注：**操作这些功能的前提是需先进行杰理设备认证，App启动后，只需完成一次杰理设备认证即可。**
+
+完成杰理设备认证需先打开杰理服务通知，再进行设备认证。
+
+#### 打开杰理服务通知
+
+###### 示例代码
+
+```java
+private void openJLNotify() {
+    VPOperateManager.getInstance().openJLDataNotify(new BleNotifyResponse() {
+        @Override
+        public void onNotify(UUID service, UUID character, byte[] value) {
+
+        }
+
+        @Override
+        public void onResponse(int code) {
+            tvOpenInfo.setText("已开启通知");
+            VPOperateManager.getInstance().changeMTU(247, new IMtuChangeListener() {
+                @Override
+                public void onChangeMtuLength(int cmdLength) {
+
+                }
+            });
+
+        }
+    });
+}
+```
+
+
+
+#### 开始杰理设备认证
+
+###### 示例代码
+
+```java
+private void startDeviceAuth() {
+    VPOperateManager.getInstance().startJLDeviceAuth(new RcspAuthResponse() {
+        @Override
+        public void onRcspAuthStart() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    loadingDialog.showNoTips();
+                    tvAuthInfo.setText("开始设备认证");
+                }
+            });
+        }
+
+        @Override
+        public void onRcspAuthSuccess() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    loadingDialog.disMissDialog();
+                    tvAuthInfo.setText("设备认证已通过");
+                }
+            });
+        }
+
+        @Override
+        public void onRcspAuthFailed() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    loadingDialog.disMissDialog();
+                    tvAuthInfo.setText("设备认证未通过");
+                }
+            });
+        }
+    });
+}
+```
+
+
+
+
+
+## 打开杰理文件系统
+
+当设备芯片平台为杰理时，**每次操作以下功能实现之前需先操作打开杰理文件系统**：
+
+1. 照片表盘传输（只传输表盘照片和预览照片，不包含表盘元素设置）
+2. 市场表盘传输
+3. OTA升级
+
+#### 前提
+
+需先完成【[杰理设备认证](#杰理设备认证)】，完成认证后，方可打开杰理文件系统
+
+###### 示例代码
+
+```java
+private void getJLFileSystem() {
+        //杰理文件系统
+        VPOperateManager.getInstance().listJLWatchList(new JLWatchFaceManager.OnWatchDialInfoGetListener() {
+            @Override
+            public void onGettingWatchDialInfo() {
+                //获取表盘信息中... 此时请勿做其他蓝牙操作
+                loadingDialog.showNoTips();//弹出加载框，如需要用户自己实现
+            }
+
+            @Override
+            public void onWatchDialInfoGetStart() {
+                //开始获取手表表盘信息
+                loadingDialog.showNoTips();//弹出加载框，如需要用户自己实现
+            }
+
+            @Override
+            public void onWatchDialInfoGetComplete() {
+                //获取表盘信息流程完成
+                loadingDialog.disMissDialog();//关闭加载框，如需要用户自己实现
+            }
+
+            @Override
+            public void onWatchDialInfoGetSuccess(List<FatFile> systemFatFiles, List<FatFile> serverFatFiles, FatFile picFatFile) {
+                //获取杰理平台的表盘信息成功
+                StringBuilder sb = new StringBuilder("杰理表盘系统更新=============================Start");
+                sb.append("\t\t\t\n").append("[照片表盘] picFatFile = ").append(picFatFile == null ? "NULL" : picFatFile.getPath());
+                for (FatFile serverFatFile : serverFatFiles) {
+                    sb.append("\t\t\t\n").append("[服务器表盘] serverFatFile = ").append(serverFatFile == null ? "NULL" : serverFatFile.getPath());
+                }
+                for (FatFile systemFatFile : systemFatFiles) {
+                    sb.append("\t\t\t\n").append("[系统表盘] systemFatFile = ")
+                            .append(systemFatFile == null ? "NULL" : systemFatFile.getPath());
+                }
+                sb.append("\t\t\t\n").append("[当前的服务器表盘] serverFatFile = ")
+                        .append(serverFatFiles.isEmpty() ? "【还未设置】" : serverFatFiles.get(0).getPath())
+                        .append("\n")
+                        .append("杰理表盘系统更新=============================End");
+                Log.e(TAG, sb.toString());
+                tvFileSystemInfo.setText(sb.toString());
+                for (FatFile systemFatFile : systemFatFiles) {
+                    Logger.t(TAG).e("系统表盘--->" + systemFatFile.toString());
+
+                }
+                for (FatFile serverFatFile : serverFatFiles) {
+                    Logger.t(TAG).e("服务器表盘--->" + serverFatFile.toString());
+                }
+                Logger.t(TAG).e("照片表盘--->" + picFatFile.toString());
+                loadingDialog.disMissDialog();
+            }
+
+            @Override
+            public void onWatchDialInfoGetFailed(BaseError error) {
+                //获取表盘信息失败
+                tvFileSystemInfo.setText("获取文件系统列表-失败:\n" + error.toString());
+                loadingDialog.disMissDialog();
+            }
+        });
+    }
+```
+
+文件系统获取监听
+
+```java
+public interface OnWatchDialInfoGetListener {
+
+    /**
+     * 正在获取表盘信息
+     * （一般在还未获取完成时再次调用则会回调该方法）
+     */
+    void onGettingWatchDialInfo();
+
+    /**
+     * 开始获取表盘信息
+     */
+    void onWatchDialInfoGetStart();
+
+    /**
+     * 获取表盘信息完成
+     */
+    void onWatchDialInfoGetComplete();
+
+    /**
+     * 获取手表表盘信息成功
+     *
+     * @param systemFatFiles 系统表盘
+     * @param serverFatFiles 服务器表盘
+     * @param picFatFile     照片表盘
+     */
+    void onWatchDialInfoGetSuccess(List<FatFile> systemFatFiles, List<FatFile> serverFatFiles, FatFile picFatFile);
+
+    /**
+     * 获取表盘失败
+     */
+    void onWatchDialInfoGetFailed(BaseError error);
+}
+```
+
+### 
+
+
+
 ## 表盘功能
 
 #### 前提
@@ -3127,6 +3342,10 @@ Thread {
 
 #### 第5步.设置UI
 
+注：**设置服务器表盘需注意设备是什么平台，杰理平台需单独走杰理的设置UI流程**
+
+##### 非杰理平台设置UI
+
 ###### 类名
 
 UiUpdateUtil
@@ -3254,6 +3473,65 @@ UiUpdateUtil.getInstance().startSetUiStream(
     }
 )
 ```
+
+##### 杰理平台设置UI
+
+###### 前提
+
+需设备为杰理设备且已完成【[打开杰理文件系统](#打开杰理文件系统)】
+
+###### 接口	
+
+```
+VPOperateManager.getInstance().setJLWatchDial(localServerDialPath, listener)
+```
+
+###### 参数解释
+
+| 参数名              | 类型                                   | 描述                   |
+| ------------------- | -------------------------------------- | ---------------------- |
+| localServerDialPath | String                                 |                        |
+| listener            | JLWatchHolder.OnSetJLWatchDialListener | 杰理照片表盘的传输监听 |
+
+###### 返回数据
+
+OnSetJLWatchDialListener ： 杰理服务器表盘传输监听
+
+```java
+/**
+     * 传输市场表盘的监听
+     */
+    public interface OnSetJLWatchDialListener {
+        /**
+         * 开始传输表盘
+         */
+        void onStart();
+
+        /**
+         * 表盘传输进度
+         *
+         * @param progress 进度[0-100]
+         */
+        void onProgress(int progress);
+
+        /**
+         * 表盘传输完成
+         *
+         * @param watchPath 表盘在杰理文件系统中的路径 e.g /WATCH088
+         */
+        void onComplete(String watchPath);
+
+        /**
+         * 表盘传输失败
+         *
+         * @param code     失败code
+         * @param errorMsg 失败原因
+         */
+        void onFiled(int code, String errorMsg);
+    }
+```
+
+
 
 
 
@@ -3405,6 +3683,8 @@ UiUpdateUtil.getInstance().setCustomWacthUi(uiCustomSetData,
 
 #### 第4步.背景使用自选图片
 
+##### 非杰理平台设置
+
 ###### 接口
 
 通过查询接口返回customUIType来获取设备的WatchUIType，可以知道设备支持的元素位置、默认图片、照片宽高等信息
@@ -3469,6 +3749,121 @@ UiUpdateUtil.getInstance().startSetUiStream(
         override fun onUiUpdateFail(eUiUpdateError: EUiUpdateError) {
         }
     })
+```
+
+
+
+##### 杰理平台设置
+
+###### 前提
+
+需设备为杰理设备且已完成【[打开杰理文件系统](#打开杰理文件系统)】
+
+###### 接口	
+
+```
+VPOperateManager.getInstance().setJLWatchPhotoDial(dialPhotoPath, listener)
+```
+
+###### 参数解释
+
+| 参数名        | 类型                                         | 描述                                                         |
+| ------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| dialPhotoPath | String                                       | 裁剪好尺寸的照片文件路径。（建议保存在固定的文件夹目录下。且裁剪的尺寸保持和当前的表盘尺寸一致，否则将无法传输 如 240x280的表盘则改图片需要宽高为240x280的尺寸） |
+| listener      | JLWatchFaceManager.JLTransferPicDialListener | 杰理照片表盘的传输监听                                       |
+
+###### 返回数据
+
+JLTransferPicDialListener ： 杰理照片表盘传输监听
+
+```java
+/**
+ * 杰理照片表盘传输监听
+ */
+public interface JLTransferPicDialListener {
+    /**
+     * 开始传输照片表盘
+     */
+    void onJLTransferPicDialStart();
+
+    /**
+     * 表盘传输进度监听
+     *
+     * @param progress 进度[0-100]
+     */
+    void onTransferPicDialProgress(int progress);
+
+    /**
+     * 预览图传输完成,该方法可以不用关心
+     */
+    void onScaleBGPFileTransferComplete();
+
+    /**
+     * 表盘照片大图传输完成,该方法可以不用关心
+     */
+    void onBigBGPFileTransferComplete();
+
+    /**
+     * 照片表盘传输完成【传输时会先传输预览图再传输表盘大图】
+     */
+    void onTransferComplete();
+
+    /**
+     * 照片表盘传输异常
+     *
+     * @param code     异常代码
+     * @param errorMsg 错误原因
+     */
+    void onTransferError(int code, String errorMsg);
+}
+```
+
+###### 示例代码
+
+```java
+private void setPhotoDial() {
+    String dialPhotoPath = "/storage/emulated/0/Android/data/com.timaimee.vpdemo/files/hband/jlDail/20230413093755.png";
+    tvDialInfo.setText(dialPhotoPath);
+    VPOperateManager.getInstance().setJLWatchPhotoDial(dialPhotoPath, new JLWatchFaceManager.JLTransferPicDialListener() {
+        @Override
+        public void onJLTransferPicDialStart() {
+            tvDialInfo.setText("开始传输照片表盘");
+            Logger.t(TAG).e("【杰理表盘传输】onJLTransferPicDialStart--->" + Thread.currentThread().toString());
+        }
+
+        @Override
+        public void onTransferPicDialProgress(int progress) {
+            Logger.t(TAG).e("【杰理表盘传输】--->progress = " + progress + " : Thread = " + Thread.currentThread().toString());
+            pbPhotoDial.setProgress(progress);
+            tvDialProgress.setText(progress + " %");
+            tvDialInfo.setText("表盘文件传输中");
+        }
+
+        @Override
+        public void onScaleBGPFileTransferComplete() {
+            Logger.t(TAG).e("【杰理表盘传输】--->缩略图传输完成" + " : Thread = " + Thread.currentThread().toString());
+            tvDialInfo.setText("表盘缩略图传输完成");
+        }
+
+        @Override
+        public void onBigBGPFileTransferComplete() {
+            Logger.t(TAG).e("【杰理表盘传输】--->大图传输完成" + " : Thread = " + Thread.currentThread().toString());
+            tvDialInfo.setText("表盘大图传输完成");
+        }
+
+        @Override
+        public void onTransferComplete() {
+            Logger.t(TAG).e("【杰理表盘传输】--->表盘传输完成" + " : Thread = " + Thread.currentThread().toString());
+            tvDialInfo.setText("照片表盘传输成功");
+        }
+
+        @Override
+        public void onTransferError(int code, String errorMsg) {
+            Logger.t(TAG).e("【杰理表盘传输】--->表盘传输失败 code = " + code + ", errorMsg = " + errorMsg + " : Thread = " + Thread.currentThread().toString());
+            tvDialInfo.setText("照片表盘传输失败，code = " + code + " , errorMsg = " + errorMsg);
+        }
+    });
+}
 ```
 
 
@@ -6567,4 +6962,122 @@ VPOperateManager.getInstance().stopCamera(
 ```
 
 
+
+
+
+## OTA升级功能
+
+#### 杰理平台设备OTA升级
+
+注意，杰理OTA升级过程一般比较长，大概在10-20分钟范围内，升级过程中需要保持手表手机电量充足，且升级中APP处于前台。（部分android系统会将处于后台的app的蓝牙操作视为耗电运行，可能会将蓝牙传输挂起，从而导致ota升级失败）
+
+杰理OTA流程分为三阶段，
+第一阶段：OTA文件传输，此过程升级时长视升级文件大小而定。onProgress 方法正常情况下progress值从0.00到99.9
+
+第二阶段：内部文件copy, onProgress 会快速从0.00到99.9
+
+第三阶段：此阶段为内部升级，设备回主动断开连接，并回调onNeedReconnect方法，此时设备会自动更改设备名为DFULang，且设备地址在原有的设备地址+1
+
+SDK会自动搜索重连DFULang设备，连接成功后，SDK会触发内部升级， onProgress 会快速从0.00到100, 并回调onOTASuccess方法
+
+###### 前提
+
+需设备为杰理设备且已完成【[打开杰理文件系统](#打开杰理文件系统)】
+
+###### 接口
+
+```
+VPOperateManager.getInstance().startJLDeviceOTAUpgrade(firmwareFilePath, listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                              | 描述                      |
+| ---------------- | --------------------------------- | ------------------------- |
+| firmwareFilePath | String                            | 本地存放的OTA升级文件路径 |
+| listener         | JLOTAHolder.OnJLDeviceOTAListener | 杰理设备OTA监听           |
+
+###### 返回数据
+
+OnJLDeviceOTAListener：杰理OTA升级监听
+
+```java
+public interface OnJLDeviceOTAListener {
+
+    /**
+     * 开始OTA
+     */
+    void onOTAStart();
+
+    /**
+     * 升级进度，保留小数点后两位
+     *
+     * @param progress 升级进度[0.00 - 100]
+     */
+    void onProgress(float progress);
+
+    /**
+     * 需要重连时回调
+     *
+     * @param address          设备地址
+     * @param dfuLangAddress   dfuLang状态下的设备地址： address+1
+     * @param isReconnectBySdk 是否由SDK内部自动重连，完成ota最后一阶段
+     */
+    void onNeedReconnect(String address, String dfuLangAddress, boolean isReconnectBySdk);
+
+    /**
+     * OTA成功
+     */
+    void onOTASuccess();
+
+    /**
+     * OTA升级失败
+     *
+     * @param error 失败原因
+     */
+    void onOTAFailed(BaseError error);
+}
+```
+
+###### 示例代码
+
+```java
+private void startOTA() {
+        String firmwareFilePath = "/storage/emulated/0/Android/data/com.timaimee.vpdemo/files/hband/jlOta/KH32_9626_00320800_OTA_UI_230421_19.zip";
+        tvOTAInfo.setText(firmwareFilePath);
+        VPOperateManager.getInstance().startJLDeviceOTAUpgrade(firmwareFilePath, new JLOTAHolder.OnJLDeviceOTAListener() {
+            @Override
+            public void onOTAStart() {
+                Logger.t(TAG).e("【杰理OTA】--->OTA升级【开始】");
+                tvOTAInfo.setText("开始升级");
+            }
+
+            @Override
+            public void onProgress(float progress) {
+                Logger.t(TAG).e("【杰理OTA】--->OTA升级中:" + progress + "%");
+                tvOTAProgress.setText(String.format(Locale.CHINA, "%.2f", progress) + "%");
+                pbOTAProgress.setProgress((int) (progress * 100));
+            }
+
+            @Override
+            public void onNeedReconnect(String address, String dfuLangAddress, boolean isReconnectBySdk) {
+                Logger.t(TAG).e("【杰理OTA】--->OTA升级dfuLang重连中: address = " + address + " , dfuLangAddress = " + dfuLangAddress + " , 是否由SDK重连 = " + isReconnectBySdk);
+                tvOTAInfo.setText("数据传输结束，开始搜索DFULang设备->设备内部升级");
+            }
+
+            @Override
+            public void onOTASuccess() {
+                Logger.t(TAG).e("【杰理OTA】--->OTA升级【成功】");
+                tvOTAInfo.setText("OTA升级成功");
+                tvOTAProgress.setText("100%");
+            }
+
+            @Override
+            public void onOTAFailed(com.jieli.jl_bt_ota.model.base.BaseError error) {
+                Logger.t(TAG).e("【杰理OTA】--->OTA升级【失败】:" + error.toString());
+                tvOTAInfo.setText("升级失败，error: code = " + error.getSubCode() + " , msg = " + error.getMessage());
+            }
+        });
+    }
+```
 
