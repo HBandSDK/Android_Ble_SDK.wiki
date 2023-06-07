@@ -1,7 +1,11 @@
+# Android SDK API文档
+
+
 | 版本  | 修改内容                 | 修改日期   |
 | ----- | ------------------------ | ---------- |
 | 1.0.0 | SDK初版                  | 2023.05.15 |
 | 1.0.1 | 添加K系列的表盘与OTA文档 | 2023.05.26 |
+| 1.0.2 | 添加语言设置功能api      | 2023.06.26 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -432,6 +436,74 @@ VPOperateManager.getInstance().syncPersonInfo(writeResponse,
     }, PersonInfoData(ESex.MAN, 178, 60, 20, 8000)
 )
 ```
+
+
+
+
+
+## 语言设置功能
+
+###### 接口
+
+```kotlin
+settingDeviceLanguage(bleWriteResponse, languageDataListener, language)
+```
+
+###### 参数解释
+
+| 参数名               | 类型                  | 备注           |
+| -------------------- | --------------------- | -------------- |
+| bleWriteResponse     | IBleWriteResponse     | 写入操作的监听 |
+| languageDataListener | ILanguageDataListener | 设置语言回调   |
+| language             | ELanguage             | 语言的种类     |
+
+**ELanguage** 语言种类枚举
+
+| 变量              | 备注     |
+| ----------------- | -------- |
+| CHINA             | 中文简体 |
+| CHINA_TRADITIONAL | 中文繁体 |
+| ENGLISH           | 英语     |
+| JAPAN             | 日语     |
+| KOREA             | 韩语     |
+| DEUTSCH           | 德语     |
+| RUSSIA            | 俄语     |
+| SPANISH           | 西班牙语 |
+| ITALIA            | 意大利语 |
+| FRENCH            | 法语     |
+| VIETNAM           | 越南语   |
+| PORTUGUESA        | 葡萄牙语 |
+| THAI              | 泰语     |
+| POLISH            | 波兰语   |
+| SWEDISH           | 瑞典语   |
+| TURKISH           | 土耳其语 |
+| DUTCH             | 荷兰语   |
+| CZECH             | 捷克语   |
+| UNKONW            | 未知     |
+
+###### 返回数据
+
+**ILanguageDataListener** --设置语言回调
+
+```kotlin
+/**
+ * 返回语言的状态
+ *
+ * @param languageData 语言数据
+ */
+fun onLanguageDataChange( languageData:LanguageData)
+```
+
+**languageData ** -- 语言数据
+
+| 变量名   | 类型          | 备注               |
+| -------- | ------------- | ------------------ |
+| stauts   | EOprateStauts | 操作的状态         |
+| language | ELanguage     | 获取当前设备的语言 |
+
+**注意：**
+
+[系统语言]&&[女性功能的提示语言]在设备上并不是一致的，女性功能支持多国语言，而系统语言只有中英文。所以可能出现以下正常情况（在[系统语言]只支持设置中英文的设备，进行设置日语，设备会提示设置日语成功，而[系统语言]依然显示为英文，但[女性功能提示语言]为日语）
 
 
 
