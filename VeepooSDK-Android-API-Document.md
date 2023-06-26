@@ -5,7 +5,8 @@
 | ----- | ------------------------ | ---------- |
 | 1.0.0 | SDK初版                  | 2023.05.15 |
 | 1.0.1 | 添加K系列的表盘与OTA文档 | 2023.05.26 |
-| 1.0.2 | 添加语言设置功能api      | 2023.06.06 |
+| 1.0.2 | 添加语言设置功能api      | 2023.05.26 |
+| 1.0.3 | 增加联系人功能           | 2023.06.25 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -7153,3 +7154,292 @@ private void startOTA() {
     }
 ```
 
+## 联系人功能
+
+前提
+
+设备需支持联系人功能，判断条件如下：
+
+```
+boolean isHaveContactFunction = VpSpGetUtil.getVpSpVariInstance(this).isSupportContactFunction();
+```
+
+是否支持紧急联系人，判断条件如下：
+
+```
+boolean isSupportSOSContact = VpSpGetUtil.getVpSpVariInstance(this).isSupportSOSContactFunction();
+```
+
+联系人封装实体：Contact
+
+```
+/**
+ * 联系人
+ * @param contactID 联系人ID
+ * @param name 联系人昵称
+ * @param phoneNumber 联系人号码
+ * @param isSettingSOS 是否设置为紧急联系人
+ * @param isSupportSOS 是否支持SOS功能
+ */
+data class Contact(
+        var contactID: Int,
+        var name: String,
+        var phoneNumber: String,
+        var isSettingSOS: Boolean = false,
+        var isSupportSOS: Boolean = false
+)
+```
+
+联系人操作枚举类：EContactOpt
+
+```
+enum class EContactOpt(var des: String) {
+    /**
+     * 读取联系人
+     */
+    READ("read contact list"),
+
+    /**
+     * 设置联系人
+     */
+    SETTING("setting contact"),
+
+    /**
+     * 设置紧急联系人
+     */
+    SETTING_SOS("setting contact"),
+
+    /**
+     * 移动联系人
+     */
+    MOVE("move contact position"),
+
+    /**
+     * 删除联系人
+     */
+    DELETE("delete one contact");
+}
+```
+
+联系人操作回调监听：
+
+```
+interface IContactOptListener : IListener {
+
+    /**
+     * 联系人操作成功
+     * @param opt 当前操作类型
+     * @param crc 当前操作成功后的crc，每次操作更新后需要保存crc以及联系人列表
+     */
+    fun onContactOptSuccess(opt: EContactOpt, crc: Int)
+
+    /**
+     * 联系人操作失败
+     */
+    fun onContactOptFailed(opt: EContactOpt)
+
+    /**
+     * 读取联系成功
+     * @param contactList 联系人列表，如果列表为空则表示设备端无联系人
+     */
+    fun onContactReadSuccess(contactList: List<Contact>)
+
+    /**
+     * 表示读取联系人时下发的crc和设备端的crc一致
+     * crc一致表示设备端的联系人没有更改（注意联系人每次更新后都需要保存，通过crc判断是否需要更新联系人）
+     */
+    fun onContactReadASSameCRC()
+
+    /**
+     * 读取联系人失败
+     */
+    fun onContactReadFailed()
+
+}
+```
+
+### 读取联系人
+
+代码示例：
+
+第一次读取的时候crc传入-1，表示会返回完整的设备端联系人。 如果用户此前已经读取过联系人可以将联系人的CRC值传入，如果CRC值和设备端保持一致则会回调onContactReadASSameCRC表示不需要重复读取，否则将返回一个完整的联系人列表。
+
+```
+VPOperateManager.getInstance().readContact(-1, IContactOptListener, response);
+```
+
+Or
+
+```
+/**
+ * 读取紧急联系人呼叫次数
+ *
+ * @param contacts         上一次保存的联系人列表，用来计算crc
+ * @param listener         紧急联系人呼叫次数监听
+ * @param bleWriteResponse 数据写入回调
+ */
+public void readContact(List<Contact> contacts, @NotNull IContactOptListener listener, IBleWriteResponse bleWriteResponse) {
+.
+.
+.
+```
+
+
+
+Crc值的获取：
+
+```
+int crc = CrcUtil.INSTANCE.getCrcByContactList(contacts);
+```
+
+### 添加联系人
+
+传入一个具有联系人 昵称和手机号码的Contact 实体即可。
+
+```
+VPOperateManager.getInstance().addContact(contact, IContactOptListener, IBleWriteResponse);
+```
+
+### 删除联系人
+
+删除联系人需要传入一个从设备端获取的完整信息（包含contactID）的联系人
+
+代码示例：
+
+```
+VPOperateManager.getInstance().deleteContact(contact, IContactOptListener, IBleWriteResponse);
+```
+
+### 移动联系人
+
+移动联系人是将设备端两个联系的排序互换。
+
+代码示例：
+
+```
+VPOperateManager.getInstance().moveContact(fromContact, toContact, IContactOptListener, IBleWriteResponse);
+```
+
+### 紧急联系人
+
+当设备支持紧急联系人时可以进行紧急联系人操作，判断条件如下：
+
+```
+boolean isSupportSOSContact = VpSpGetUtil.getVpSpVariInstance(this).isSupportSOSContactFunction();
+```
+
+#### 紧急联系人开启关闭设置
+
+代码示例：
+
+当isOpen 为true时为设置紧急联系人
+
+当isOpen 为false时为取消紧急联系人
+
+```
+VPOperateManager.getInstance().setContactSOSState(isOpen, contact, IContactOptListener, IBleWriteResponse);
+```
+
+
+
+#### 紧急联系人呼叫次数
+
+紧急联系人呼叫次数操作回调监听：
+
+```
+/**
+ * 联系人SOS呼叫次数设置
+ */
+interface ISOSCallTimesListener : IListener {
+    /**
+     * 设置SOS呼叫次数成功
+     * @param times SOS呼叫次数
+     */
+    fun onSOSCallTimesSettingSuccess(times: Int)
+
+    /**
+     * 设置SOS呼叫次数失败
+     */
+    fun onSOSCallTimesSettingFailed()
+
+    /**
+     * 读取SOS呼叫次数成功
+     * @param times SOS呼叫次数
+     * @param minTimes 支持最小的SOS呼叫次数
+     * @param maxTimes 支出最大的SOS呼叫次数
+     */
+    fun onSOSCallTimesReadSuccess(times: Int, minTimes: Int, maxTimes: Int)
+
+    /**
+     * 读取SOS呼叫次数失败
+     */
+    fun onSOSCallTimesReadFailed()
+}
+```
+
+##### 读取呼叫次数
+
+读取紧急联系人呼叫次数代码示例：
+
+```
+VPOperateManager.getInstance().readSOSCallTimes(new ISOSCallTimesListener() {
+    @Override
+    public void onSOSCallTimesSettingSuccess(int times) {
+        etSOSCount.setText(times + "");
+    }
+
+    @Override
+    public void onSOSCallTimesSettingFailed() {
+
+    }
+
+    @Override
+    public void onSOSCallTimesReadSuccess(int times, int minTimes, int maxTimes) {
+        etSOSCount.setText(times + "");
+        tvSOSInfo.setText("呼叫次数设置范围：[" + minTimes + "-" + maxTimes + "]");
+    }
+
+    @Override
+    public void onSOSCallTimesReadFailed() {
+
+    }
+}, new IBleWriteResponse() {
+    @Override
+    public void onResponse(int code) {
+
+    }
+});
+```
+
+##### 设置呼叫次数
+
+设置紧急联系人呼叫次数代码示例：
+
+```
+VPOperateManager.getInstance().setSOSCallTimes(callTimes, new ISOSCallTimesListener() {
+    @Override
+    public void onSOSCallTimesSettingSuccess(int times) {
+        Toast.makeText(AddContactActivity.this, "设置成功：" + times + "次", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onSOSCallTimesSettingFailed() {
+        Toast.makeText(AddContactActivity.this, "设置失败", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onSOSCallTimesReadSuccess(int times, int minTimes, int maxTimes) {
+        Toast.makeText(AddContactActivity.this, "读取成功：" + times + "-范围：[" + minTimes + "-" + maxTimes + "]", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onSOSCallTimesReadFailed() {
+
+    }
+}, new IBleWriteResponse() {
+    @Override
+    public void onResponse(int code) {
+
+    }
+});
+```
