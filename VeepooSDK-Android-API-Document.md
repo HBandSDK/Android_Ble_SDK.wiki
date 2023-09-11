@@ -1,12 +1,13 @@
 # Android SDK API文档
 
 
-| 版本  | 修改内容                 | 修改日期   |
-| ----- | ------------------------ | ---------- |
-| 1.0.0 | SDK初版                  | 2023.05.15 |
-| 1.0.1 | 添加K系列的表盘与OTA文档 | 2023.05.26 |
-| 1.0.2 | 添加语言设置功能api      | 2023.05.26 |
-| 1.0.3 | 增加联系人功能           | 2023.06.25 |
+| 版本  | 修改内容                                                     | 修改日期   |
+| ----- | ------------------------------------------------------------ | ---------- |
+| 1.0.0 | SDK初版                                                      | 2023.05.15 |
+| 1.0.1 | 添加K系列的表盘与OTA文档                                     | 2023.05.26 |
+| 1.0.2 | 添加语言设置功能api                                          | 2023.05.26 |
+| 1.0.3 | 增加联系人功能                                               | 2023.06.25 |
+| 1.0.4 | 1. 新增运动枚举，新增语言枚举<br />2. 30分钟日常数据增加date返回<br />3. 联系人批量添加，手机音量控制功能<br />4. 完善ota升级相关流程说明 | 2023.09.08 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -460,27 +461,43 @@ settingDeviceLanguage(bleWriteResponse, languageDataListener, language)
 
 **ELanguage** 语言种类枚举
 
-| 变量              | 备注     |
-| ----------------- | -------- |
-| CHINA             | 中文简体 |
-| CHINA_TRADITIONAL | 中文繁体 |
-| ENGLISH           | 英语     |
-| JAPAN             | 日语     |
-| KOREA             | 韩语     |
-| DEUTSCH           | 德语     |
-| RUSSIA            | 俄语     |
-| SPANISH           | 西班牙语 |
-| ITALIA            | 意大利语 |
-| FRENCH            | 法语     |
-| VIETNAM           | 越南语   |
-| PORTUGUESA        | 葡萄牙语 |
-| THAI              | 泰语     |
-| POLISH            | 波兰语   |
-| SWEDISH           | 瑞典语   |
-| TURKISH           | 土耳其语 |
-| DUTCH             | 荷兰语   |
-| CZECH             | 捷克语   |
-| UNKONW            | 未知     |
+| 变量              | 备注       |
+| ----------------- | ---------- |
+| CHINA             | 中文简体   |
+| CHINA_TRADITIONAL | 中文繁体   |
+| ENGLISH           | 英语       |
+| JAPAN             | 日语       |
+| KOREA             | 韩语       |
+| DEUTSCH           | 德语       |
+| RUSSIA            | 俄语       |
+| SPANISH           | 西班牙语   |
+| ITALIA            | 意大利语   |
+| FRENCH            | 法语       |
+| VIETNAM           | 越南语     |
+| PORTUGUESA        | 葡萄牙语   |
+| THAI              | 泰语       |
+| POLISH            | 波兰语     |
+| SWEDISH           | 瑞典语     |
+| TURKISH           | 土耳其语   |
+| DUTCH             | 荷兰语     |
+| CZECH             | 捷克语     |
+| ARABIC            | 阿拉伯语   |
+| HUNGARY           | 匈牙利语   |
+| GREEK             | 希腊语     |
+| ROMANIAN          | 罗马尼亚   |
+| SLOVAK            | 斯洛伐克语 |
+| INDONESIAN        | 印尼语     |
+| BRAZIL_PORTUGAL   | 巴西葡萄牙 |
+| CROATIAN          | 克罗地亚语 |
+| LITHUANIAN        | 立陶宛语   |
+| UKRAINE           | 乌克兰     |
+| HINDI             | 印地语     |
+| HEBREW            | 希伯来语   |
+| DANISH            | 丹麦语     |
+| PERSIAN           | 波斯语     |
+| FINNISH           | 芬兰语     |
+| MALAY             | 马来语     |
+| UNKONW            | 未知       |
 
 ###### 返回数据
 
@@ -726,11 +743,13 @@ void onReadOriginComplete();
 
 **OriginHalfHourData** -- 30分钟数据
 
-| 变量               | 类型                    | 备注             |
-| ------------------ | ----------------------- | ---------------- |
-| halfHourRateDatas  | List<HalfHourRateData>  | 30分钟的心率数据 |
-| halfHourBps        | List<HalfHourBpData>    | 30分钟的血压数据 |
-| halfHourSportDatas | List<HalfHourSportData> | 30分钟的运动数据 |
+| 变量               | 类型                    | 备注                                          |
+| ------------------ | ----------------------- | --------------------------------------------- |
+| halfHourRateDatas  | List<HalfHourRateData>  | 30分钟的心率数据                              |
+| halfHourBps        | List<HalfHourBpData>    | 30分钟的血压数据                              |
+| halfHourSportDatas | List<HalfHourSportData> | 30分钟的运动数据                              |
+| allStep            | Int                     | 当前读取到的30分钟内（5*6）原始数据的总计步数 |
+| date               | String                  | 日期（"yyyy-MM-dd HH:mm:ss）                  |
 
 **HalfHourRateData** -- 30分钟的心率数据
 
@@ -4085,6 +4104,14 @@ VPOperateManager.getInstance().readSocialMsg(writeResponse, listener)
 | writeResponse | IBleWriteResponse      | 写入操作的监听           |
 | listener      | ISocialMsgDataListener | 消息通知开关状的回调监听 |
 
+#### 或者通过以下方法获取SDK缓存的消息开关状态
+
+```
+VPOperateManager.getInstance().getFunctionSocailMsgData()
+```
+
+此方法会返回消息通知的开关状态FunctionSocailMsgData，如果此方法获取的实体为null，请调用readSocialMsg方法。
+
 #### 消息通知开关状态设置
 
 ```
@@ -4493,7 +4520,33 @@ VPOperateManager.getInstance()
     })
 ```
 
+#### 设置设备音量
 
+需设备支持音乐控制
+
+###### 接口
+
+```kotlin
+settingVolume(volumeLevel,bleWriteResponse,iMusicControlListener)
+```
+
+###### 参数解释
+
+| 参数名                | 类型                  | 备注                             |
+| --------------------- | --------------------- | -------------------------------- |
+| bleWriteResponse      | IBleWriteResponse     | 写入操作的监听                   |
+| volumeLevel           | Int                   | 需要设置的音量值，范围是从0到100 |
+| iMusicControlListener | IMusicControlListener | 音乐控制监听                     |
+
+###### 返回数据
+
+同【[设置音乐数据](#设置音乐数据返回)】返回数据一致
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().settingVolume(50,bleWriteResponse,iMusicControlListener)
+```
 
 
 
@@ -4935,6 +4988,799 @@ fun onReadOriginComplete()
 | kcal       | Int      | 消耗千卡 |
 | beathPause | Int      | 暂停标志 |
 | crc        | Int      | 校验码   |
+
+ESportType--运动类型枚举
+
+```java
+public enum ESportType {
+    /**
+     * 默认的运动
+     */
+    NONE(0),
+    /**
+     * 户外跑步
+     */
+    OUTDOOR_RUNNING(1),
+    /**
+     * 户外步行
+     */
+    OUTDOOR_WALK(2),
+    /**
+     * 室内跑步
+     */
+    INDOOR_RUNNING(3),
+    /**
+     * 室内步行
+     */
+    INDOOR_WALK(4),
+    /**
+     * 徒步
+     */
+    HIKE(5),
+    /**
+     * 踏步机
+     */
+    TREADMILLS(6),
+    /**
+     * 户外骑行
+     */
+    OUTDOOR_RIDING(7),
+    /**
+     * 室内骑行
+     */
+    INDOOR_RIDING(8),
+    /**
+     * 椭圆机
+     */
+    ELLIPTICAL(9),
+    /**
+     * 划船器
+     */
+    ROWING_MACHINE(10),
+    /**
+     * 登山
+     */
+    Mountaineering(11),
+    /**
+     * 游泳
+     */
+    SWIM(12),
+    /**
+     * 仰卧起坐
+     */
+    Sit_Ups(13),
+    /**
+     * 滑雪
+     */
+    SKI(14),
+    /**
+     * 跳绳
+     */
+    JUMP_ROPE(15),
+    /**
+     * 瑜伽
+     */
+    YOGA(16),
+    /**
+     * 乒乓球
+     */
+    PING_PONG(17),
+    /**
+     * 篮球
+     */
+    BASKETBALL(18),
+    /**
+     * 排球
+     */
+    VOLLEYBALL(19),
+    /**
+     * 足球
+     */
+    FOOTBALL(20),
+    /**
+     * 羽毛球
+     */
+    BADMINTON(21),
+    /**
+     * 网球
+     */
+    TENNIS(22),
+    /**
+     * 爬楼梯
+     */
+    CLIMB_STAIRS(23),
+    /**
+     * 健身
+     */
+    FITNESS(24),
+    /**
+     * 举重
+     */
+    WEIGHTLIFTING(25),
+    /**
+     * 潜水
+     */
+    DIVING(26),
+    /**
+     * 拳击
+     */
+    BOXING(27),
+    /**
+     * 健身球
+     */
+    GYM_BALL(28),
+    /**
+     * 深蹲训练
+     */
+    SQUAT_TRAINING(29),
+    /**
+     * 铁人三项
+     */
+    TRIATHLON(30),
+    /**
+     * 舞蹈
+     */
+    DANCE(31),
+    /**
+     * HIIT
+     */
+    HIIT(32),
+    /**
+     * 攀岩
+     */
+    ROCK_CLIMBING(33),
+    /**
+     * 竞技
+     */
+    SPORTS(34),
+    /**
+     * 球类
+     */
+    BALLS(35),
+    /**
+     * 健身游戏
+     */
+    FITNESS_GAME(36),
+    /**
+     * 自由活动
+     */
+    FREE_TIME(37),
+    /**
+     * 健美操
+     */
+    AEROBICS(38),
+    /**
+     * 体操
+     */
+    GYMNASTICS(39),
+    /**
+     * 自由体操
+     */
+    FLOOR_EXERCISE(40),
+    /**
+     * 单杠
+     */
+    HORIZONTALBAR(41),
+    /**
+     * 双杠
+     */
+    PARALLELBARS(42),
+    /**
+     * 蹦床
+     */
+    TRAMPOLINE(43),
+    /**
+     * 田径
+     */
+    TRACKANDFIELD(44),
+    /**
+     * 马拉松
+     */
+    MARATHON(45),
+    /**
+     * 俯卧撑
+     */
+    PUSH_UPS(46),
+    /**
+     * 哑铃
+     */
+    DUMBBELL(47),
+    /**
+     * 橄榄球
+     */
+    RUGBY_FOOTBALL(48),
+    /**
+     * 手球
+     */
+    HANDBALL(49),
+    /**
+     * 棒垒球
+     */
+    BASEBALL_SOFTBALL(50),
+    /**
+     * 棒球
+     */
+    BASEBALL(51),
+    /**
+     * 曲棍球
+     */
+    HOCKEY(52),
+    /**
+     * 高尔夫球
+     */
+    GOLF(53),
+    /**
+     * 保龄球
+     */
+    BOWLING(54),
+    /**
+     * 台球
+     */
+    BILLIARDS(55),
+    /**
+     * 赛艇
+     */
+    ROWING(56),
+    /**
+     * 帆船
+     */
+    SAILBOAT(57),
+    /**
+     * 滑冰
+     */
+    SKATE(58),
+    /**
+     * 冰壶
+     */
+    CURLING(59),
+    /**
+     * 冰球
+     */
+    PUCK(60),
+    /**
+     * 雪橇
+     */
+    SLEIGH(61),
+    /**
+     * 健走
+     */
+    StrongWalk(62),
+    /**
+     * 跑步机
+     */
+    Treadmill(63),
+    /**
+     * 越野跑
+     */
+    TrailRunning(64),
+    /**
+     * 竞走
+     */
+    RaceWalking(65),
+    /**
+     * 山地骑行
+     */
+    MountainBiking(66),
+    /**
+     * 小轮车
+     */
+    Bmx(67),
+    /**
+     * 定向越野
+     */
+    Orienteering(68),
+    /**
+     * 钓鱼
+     */
+    Fishing(69),
+    /**
+     * 打猎
+     */
+    Hunt(70),
+    /**
+     * 滑板
+     */
+
+    Skateboard(71),
+    /**
+     * 轮滑
+     */
+    RollerSkating(72),
+    /**
+     * 跑酷
+     */
+    Parkour(73),
+    /**
+     * 沙滩车
+     */
+    Atv(74),
+    /**
+     * 越野摩托
+     */
+    Motocross(75),
+    /**
+     * 爬楼机
+     */
+    ClimbingMachine(76),
+    /**
+     * 动感单车
+     */
+    SpinningBike(77),
+    /**
+     * 室内健身
+     */
+    IndoorFitness(78),
+    /**
+     * 混合有氧
+     */
+    MixedAerobic(79),
+    /**
+     * 交叉训练
+     */
+
+    CrossTraining(80),
+    /**
+     * 健身操
+     */
+    BodybuildingExercise(81),
+    /**
+     * 团体操
+     */
+    GroupGymnastics(82),
+    /**
+     * 搏击操
+     */
+    Kickboxing(83),
+    /**
+     * 力量训练
+     */
+    StrengthTraining(84),
+    /**
+     * 踏步训练
+     */
+    SteppingTraining(85),
+    /**
+     * 核心训练
+     */
+    CoreTraining(86),
+    /**
+     * 柔韧训练
+     */
+    FlexibilityTraining(87),
+    /**
+     * 自由训练
+     */
+    FreeTraining(88),
+    /**
+     * 普拉提
+     */
+    Pilates(89),
+    /**
+     * 战绳
+     */
+
+    BattleRope(90),
+    /**
+     * 拉伸
+     */
+    Stretch(91),
+    /**
+     * 广场舞
+     */
+    SquareDance(92),
+    /**
+     * 交际舞
+     */
+    BallroomDancing(93),
+    /**
+     * 肚皮舞
+     */
+    BellyDance(94),
+    /**
+     * 芭蕾舞
+     */
+    Ballet(95),
+    /**
+     * 街舞
+     */
+    HipHop(96),
+    /**
+     * 尊巴
+     */
+    Zumba(97),
+    /**
+     * 拉丁舞
+     */
+    LatinDance(98),
+    /**
+     * 爵士舞
+     */
+    Jazz(99),
+    /**
+     * 嘻哈舞
+     */
+
+    HipHopDance(100),
+    /**
+     * 钢管舞
+     */
+    PoleDancing(101),
+    /**
+     * 霹雳舞
+     */
+    BreakDance(102),
+    /**
+     * 民族舞
+     */
+    NationalDance(103),
+    /**
+     * 现代舞
+     */
+    ModernDance(104),
+    /**
+     * 迪斯科
+     */
+    Disco(105),
+    /**
+     * 踢踏舞
+     */
+    TapDance(106),
+    /**
+     * 摔跤
+     */
+    Wrestling(107),
+    /**
+     * 武术
+     */
+    MartialArts(108),
+    /**
+     * 太极
+     */
+    TaiChi(109),
+    /**
+     * 泰拳
+     */
+
+    MuayThai(110),
+    /**
+     * 柔道
+     */
+    Judo(111),
+    /**
+     * 跆拳道
+     */
+    Taekwondo(112),
+    /**
+     * 空手道
+     */
+    Karate(113),
+    /**
+     * 自由搏击
+     */
+    FreeSparring(114),
+    /**
+     * 剑术
+     */
+    Swordsmanship(115),
+    /**
+     * 柔术
+     */
+    Jujitsu(116),
+    /**
+     * 击剑
+     */
+    Fencing(117),
+    /**
+     * 沙滩足球
+     */
+    BeachSoccer(118),
+    /**
+     * 沙滩排球
+     */
+    BeachVolleyball(119),
+    /**
+     * 垒球
+     */
+
+    Softball(120),
+    /**
+     * 壁球
+     */
+    Squash(121),
+    /**
+     * 门球
+     */
+    Croquet(122),
+    /**
+     * 板球
+     */
+    Cricket(123),
+    /**
+     * 马球
+     */
+    Polo(124),
+    /**
+     * 墙球
+     */
+    Wallball(125),
+    /**
+     * 藤球
+     */
+    TakrawBall(126),
+    /**
+     * 躲避球
+     */
+    Dodgeball(127),
+    /**
+     * 水球
+     */
+    WaterPolo(128),
+    /**
+     * 毽球
+     */
+    Shuttlecock(129),
+    /**
+     * 室内足球
+     */
+
+    IndoorSoccer(130),
+    /**
+     * 沙包球
+     */
+    SandbagBall(131),
+    /**
+     * 地掷球
+     */
+    BocceBall(132),
+    /**
+     * 回力球
+     */
+    Jaileyball(133),
+    /**
+     * 地板球
+     */
+    Floorball(134),
+    /**
+     * 户外划船
+     */
+    OutdoorBoating(135),
+    /**
+     * 皮划艇
+     */
+    Kayak(136),
+    /**
+     * 龙舟
+     */
+    DragonBoat(137),
+    /**
+     * 桨板冲浪
+     */
+    PaddleBoard(138),
+    /**
+     * 室内充浪
+     */
+    IndoorFillingWaves(139),
+    /**
+     * 漂流
+     */
+
+    Drifting(140),
+    /**
+     * 滑水
+     */
+    WaterSkiing(141),
+    /**
+     * 双板滑雪
+     */
+    Snowboarding(142),
+    /**
+     * 单板滑雪
+     */
+    Snowboard(143),
+    /**
+     * 高山滑雪
+     */
+    AlpineSkiing(144),
+    /**
+     * 越野滑雪
+     */
+    CrossCountrySkiing(145),
+    /**
+     * 定向滑雪
+     */
+    OrienteeringSki(146),
+    /**
+     * 冬季两项
+     */
+    Bathlon(147),
+    /**
+     * 户外滑冰
+     */
+    OutdoorSkating(148),
+    /**
+     * 室内滑冰
+     */
+    IndoorSkating(149),
+    /**
+     * 雪车
+     */
+
+    SnowCar(150),
+    /**
+     * 雪地摩托
+     */
+    Snowmobile(151),
+    /**
+     * 雪鞋健行
+     */
+    Snowshoeing(152),
+    /**
+     * 呼啦圈
+     */
+    HulaHoop(153),
+    /**
+     * 飞盘
+     */
+    Frisbee(154),
+    /**
+     * 飞镖
+     */
+    Dart(155),
+    /**
+     * 放风筝
+     */
+    FlyAKite(156),
+    /**
+     * 拔河
+     */
+    TugOfWar(157),
+    /**
+     * 踢毽子
+     */
+    ShuttlecockKicking(158),
+    /**
+     * 电子竞技
+     */
+    ESports(159),
+    /**
+     * 漫步机
+     */
+
+    WanderingMachine(160),
+    /**
+     * 秋千
+     */
+    Swing(161),
+    /**
+     * 沙狐球
+     */
+    Shuffleboard(162),
+    /**
+     * 桌上足球
+     */
+    TableSoccer(163),
+    /**
+     * 体感游戏
+     */
+    SomatosensoryGame(164),
+    /**
+     * 国际象棋
+     */
+    InternationalChess(165),
+    /**
+     * 国际跳棋
+     */
+    Draughts(166),
+    /**
+     * 围棋
+     */
+    Go(167),
+    /**
+     * 桥牌
+     */
+    Bridge(168),
+    /**
+     * 桌游
+     */
+    BoardGame(169),
+    /**
+     * 射箭
+     */
+
+    Archery(170),
+    /**
+     * 马术运动
+     */
+    EquestrianSports(171),
+    /**
+     * 爬楼
+     */
+    ClimbingTheStairs(172),
+    /**
+     * 驾车
+     */
+    Drive(173),
+    /**
+     * 坐姿推举
+     */
+    SeatedPush(174),
+    /**
+     * 坐姿胸部推举
+     */
+    SeatedChestPress(175),
+    /**
+     * 杠铃
+     */
+    Barbell(176),
+    /**
+     * 长跑
+     */
+    LongDistanceRunning(177),
+    /**
+     * 全速跑
+     */
+    FullSpeedRun(178),
+    /**
+     * 变速跑
+     */
+    VariableSpeedRun(179),
+    /**
+     * 赛场骑行
+     */
+
+    RaceRiding(180),
+    /**
+     * 军棋
+     */
+    MilitaryChess(181),
+    /**
+     * 麻将
+     */
+    Mahjong(182),
+    /**
+     * 扑克
+     */
+    Poker(183),
+    /**
+     * 五子棋
+     */
+    Gobang(184),
+    /**
+     * 中国象棋
+     */
+    ChineseChess(185),
+    /**
+     * 跳高
+     */
+    HighJump(186),
+    /**
+     * 跳远
+     */
+    LongJump(187),
+    /**
+     * 打陀螺
+     */
+    SpinningTop(188),
+    ;
+
+    private int value;
+
+    ESportType(int value) {
+        this.value = value;
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public void setValue(int value) {
+        this.value = value;
+    }
+}
+
+```
+
+
 
 ###### 示例代码
 
@@ -7040,6 +7886,93 @@ VPOperateManager.getInstance().stopCamera(
 
 ## OTA升级功能
 
+#### 获取当前固件版本号
+
+###### 前提
+
+设备已连接
+
+###### 接口
+
+在【[验证密码](#验证密码操作)】操作后，返回的pwdDataListener数据中包含了当前固件版本号
+
+###### 示例代码
+
+```
+pwdData.deviceVersion
+```
+
+
+
+#### 获取新固件版本号以及升级描述
+
+###### 前提
+
+设备已连接且已知晓设备版本号
+
+###### 接口
+
+```
+getOadVersion(oadSetting, listener)
+```
+
+###### 参数解释
+
+| 参数名     | 类型                    | 描述         |
+| ---------- | ----------------------- | ------------ |
+| oadSetting | OadSetting              | 校验版本设置 |
+| listener   | OnGetOadVersionListener | 校验版本监听 |
+
+**OadSetting**--校验版本设置
+
+| 参数名              | 类型    | 描述                                                         |
+| ------------------- | ------- | ------------------------------------------------------------ |
+| deviceAddressString | String  | 设备地址(必要)                                               |
+| deviceVersion       | String  | 设备版本(必要)                                               |
+| deviceTestVersion   | String  | 设备测试版本(必要)                                           |
+| deviceNumber        | String  | 设备号(必要)                                                 |
+| isOadModel          | Boolean | 固件升级模式(必要)                                           |
+| isDebug             | Boolean | 调试模式(可不传),true表示使用的是我司服务器的调试端口，false表示使用的是我司服务器的发布端口， |
+| hostUrl             | String  | 主机地址，传输格式为：http://www.baidu.com;可不传,默认为我司服务器;慎用！！！使用前先对接我司开发人员 |
+| isAutoDownload      | Boolean | 是否检测版本后自动下载                                       |
+
+###### 返回数据
+
+**OnGetOadVersionListener **-- 校验版本回调
+
+```java
+/**
+ * 返回此设备在服务器的最新版本信息
+ *
+ * @param deviceNumber  设备号
+ * @param deviceVersion 最新版本
+ * @param des           升级描述
+ * @param netIsNew      网络版本大于本地版本，需要更新
+ */
+void onNetOadInfo(int deviceNumber, String deviceVersion, String des, boolean netIsNew);
+
+void onNetOadDetailInfo(OadFileBean oadFileBean,boolean netIsNew);
+```
+
+**OadFileBean** -- 设备升级文件信息
+
+| 变量          | 类型   | 描述            |
+| ------------- | ------ | --------------- |
+| deviceNumber  | String | 新固件设备号    |
+| deviceVersion | String | 新固件版本      |
+| downUrl       | String | 新固件下载的url |
+| size          | String | 新固件的大小    |
+| md5           | String | 新固件md5       |
+| des           | String | 新版本升级描述  |
+
+
+
+#### 下载新固件
+
+根据获取到的新固件下载地址，进行正常的网络下载即可
+
+
+
 #### 杰理平台设备OTA升级
 
 注意，杰理OTA升级过程一般比较长，大概在10-20分钟范围内，升级过程中需要保持手表手机电量充足，且升级中APP处于前台。（部分android系统会将处于后台的app的蓝牙操作视为耗电运行，可能会将蓝牙传输挂起，从而导致ota升级失败）
@@ -7055,7 +7988,7 @@ SDK会自动搜索重连DFULang设备，连接成功后，SDK会触发内部升�
 
 ###### 前提
 
-需设备为杰理设备且已完成【[打开杰理文件系统](#打开杰理文件系统)】
+需设备为杰理设备且已完成【[打开杰理文件系统](#打开杰理文件系统)】，并且已经下载好新固件
 
 ###### 接口
 
@@ -7172,7 +8105,7 @@ boolean isSupportSOSContact = VpSpGetUtil.getVpSpVariInstance(this).isSupportSOS
 
 联系人封装实体：Contact
 
-```
+```kotlin
 /**
  * 联系人
  * @param contactID 联系人ID
@@ -7294,11 +8227,19 @@ int crc = CrcUtil.INSTANCE.getCrcByContactList(contacts);
 
 ### 添加联系人
 
-传入一个具有联系人 昵称和手机号码的Contact 实体即可。
+传入一个具有联系人 昵称和手机号码的Contact 实体即可，**注：**如果设备支持sos功能，isSupportSOS需设置为true
 
 ```
 VPOperateManager.getInstance().addContact(contact, IContactOptListener, IBleWriteResponse);
 ```
+
+传入一个联系列表即可，需包含昵称、手机号码、是否支持sos功能信息
+
+```
+VPOperateManager.getInstance().addContactList(List<Contact>, IContactOptListener, IBleWriteResponse)
+```
+
+
 
 ### 删除联系人
 
@@ -7310,6 +8251,8 @@ VPOperateManager.getInstance().addContact(contact, IContactOptListener, IBleWrit
 VPOperateManager.getInstance().deleteContact(contact, IContactOptListener, IBleWriteResponse);
 ```
 
+
+
 ### 移动联系人
 
 移动联系人是将设备端两个联系的排序互换。
@@ -7319,6 +8262,12 @@ VPOperateManager.getInstance().deleteContact(contact, IContactOptListener, IBleW
 ```
 VPOperateManager.getInstance().moveContact(fromContact, toContact, IContactOptListener, IBleWriteResponse);
 ```
+
+```java
+VPOperateManager.getInstance().moveContactWithPosition(fromPosition, toPosition, IContactOptListener, IBleWriteResponse);
+```
+
+
 
 ### 紧急联系人
 
