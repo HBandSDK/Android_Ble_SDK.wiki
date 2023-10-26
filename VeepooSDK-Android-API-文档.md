@@ -8,6 +8,10 @@
 | 1.0.2 | 添加语言设置功能api                                          | 2023.05.26 |
 | 1.0.3 | 增加联系人功能                                               | 2023.06.25 |
 | 1.0.4 | 1. 新增运动枚举，新增语言枚举<br />2. 30分钟日常数据增加date返回<br />3. 联系人批量添加，手机音量控制功能<br />4. 完善ota升级相关流程说明 | 2023.09.08 |
+| 1.0.5 | 增加ota、表盘传输时电量说明                                  | 2023.09.11 |
+| 1.0.6 | 增加血糖多校准模式的读取和设置                               | 2023.09.19 |
+| 1.0.7 | 1.推特改名为X(原推特)<br />2.增加身体成分、血液成分相关功能说明<br />3.增加血液成分检测开关、尿酸/血脂单位功能设置<br />4.增加ecg上报接口 | 2023.09.27 |
+| 1.0.8 | 1.身体成分增加单位显示                                       | 2023.10.25 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -586,6 +590,14 @@ VPOperateManager.getInstance().readSportStep({
 
 ## 读取设备电量
 
+1.特别注意⚠️：表盘传输和OTA过程会有较大功耗，需要增加电量限制。手表电量很低时，如果发起表盘传输，在传输过程中手表可能会因低电关机，重新充电后，表盘会变黑。 建议每次传输前，先读取一遍手表当前电量，如果电量状态为低电，则禁止传输。
+
+OTA过程较长，建议电池电量在30%以上，才允许升级。
+
+###### 前提
+
+设备已连接
+
 ###### 接口
 
 ```kotlin
@@ -954,20 +966,31 @@ fun onOriginSpo2OriginListDataChange(originSpo2hDataList:List<Spo2hOriginData>)
 
 **OriginData3** -- 5分钟日常数据(继承OriginData，原基础上增加多了一下数据返回)
 
-| 变量         | 类型     | 备注                 |
-| ------------ | -------- | -------------------- |
-| gesture      | IntArray | 佩戴姿态类型         |
-| ppgs         | IntArray | 5分钟脉率值          |
-| ecgs         | IntArray | 5分钟心率值          |
-| resRates     | IntArray | 5分钟呼吸率值        |
-| sleepStates  | IntArray | 5分钟睡眠状态值      |
-| oxygens      | IntArray | 5分钟血氧值          |
-| apneaResults | IntArray | 呼吸暂停次数数组     |
-| hypoxiaTimes | IntArray | 缺氧时间数组         |
-| cardiacLoads | IntArray | 心脏负荷数组         |
-| isHypoxias   | IntArray | 呼吸暂停结果数组     |
-| corrects     | IntArray | 血氧矫正值字符串数组 |
-| bloodGlucose | Int      | 血糖值               |
+| 变量           | 类型           | 备注                 |
+| -------------- | -------------- | -------------------- |
+| gesture        | IntArray       | 佩戴姿态类型         |
+| ppgs           | IntArray       | 5分钟脉率值          |
+| ecgs           | IntArray       | 5分钟心率值          |
+| resRates       | IntArray       | 5分钟呼吸率值        |
+| sleepStates    | IntArray       | 5分钟睡眠状态值      |
+| oxygens        | IntArray       | 5分钟血氧值          |
+| apneaResults   | IntArray       | 呼吸暂停次数数组     |
+| hypoxiaTimes   | IntArray       | 缺氧时间数组         |
+| cardiacLoads   | IntArray       | 心脏负荷数组         |
+| isHypoxias     | IntArray       | 呼吸暂停结果数组     |
+| corrects       | IntArray       | 血氧矫正值字符串数组 |
+| bloodGlucose   | Int            | 血糖值               |
+| bloodComponent | BloodComponent | 血液成分             |
+
+**BloodComponent** --血液成分
+
+| 变量     | 类型  | 备注                                                         |
+| -------- | ----- | ------------------------------------------------------------ |
+| uricAcid | Float | 尿酸值：单位μmol/L，值域[90.0, 1000.0]，上报值域[900, 10000] |
+| tCHO     | Float | 总胆固醇：单位mmol/L，值域[0.01, 100.00]，上报值域[1, 10000] |
+| tAG      | Float | 甘油三酯：单位mmol/L，值域[0.01, 100.00]                     |
+| hDL      | Float | 高密度脂蛋白：单位mmol/L，值域[0.01, 100.00]                 |
+| lDL      | Float | 低密度脂蛋白：单位mmol/L，值域[0.01, 100.00]                 |
 
 ###### 示例代码
 
@@ -1064,8 +1087,27 @@ fun OnSettingDataChange(customSettingData: CustomSettingData?)
 | stressDetect          | EFunctionStatus   | 压力检测                                                     |
 | bloodGlucoseUnit      | EBloodGlucoseUnit | 血糖单位                                                     |
 | skinLevel             | Int               | 肤色等级                                                     |
+| bloodComponentDetect  | EFunctionStatus   | 血液成分开关                                                 |
+| uricAcidUnit          | EUricAcidUnit     | 尿酸单位                                                     |
+| bloodFatUnit          | EBloodFatUnit     | 血脂单位                                                     |
 
 **EBloodGlucoseUnit**
+
+| 参数名 | 备注                       |
+| ------ | -------------------------- |
+| NONE   | 无单位，表示不支持单位设置 |
+| mmol_L | mmol/L                     |
+| mg_dl  | mg/dl                      |
+
+**EUricAcidUnit**
+
+| 参数名 | 备注                       |
+| ------ | -------------------------- |
+| NONE   | 无单位，表示不支持单位设置 |
+| umol_L | umol/L                     |
+| mg_dl  | mg/dl                      |
+
+**EBloodFatUnit**
 
 | 参数名 | 备注                       |
 | ------ | -------------------------- |
@@ -1143,6 +1185,9 @@ changeCustomSetting(bleWriteResponse, customSettingDataListener, customSetting)
 | isOpenMessageScreenLight    | EFunctionStatus   | 设置消息亮屏                                                 |
 | isOpenBloodGlucoseDetect    | EFunctionStatus   | 设置血糖自动检测功能                                         |
 | bloodGlucoseUnit            | EBloodGlucoseUnit | 设置血糖单位                                                 |
+| isOpenBloodComponentDetect  | EFunctionStatus   | 血液成分自动检测功能                                         |
+| uricAcidUnit                | EUricAcidUnit     | 尿酸单位设置                                                 |
+| bloodFatUnit                | EBloodFatUnit     | 血脂单位设置                                                 |
 
 注意：**如果要设置某个功能的开关，需先读取个性化设置，判断该功能是否支持，如果支持才能设置开关状态，如果不支持，仍需下发不支持指令。**
 
@@ -2341,6 +2386,49 @@ VPOperateManager.getInstance()
 
 
 
+#### ECG新数据上报监听
+
+###### 前提
+
+设备支持ecg功能
+
+###### 接口
+
+```
+setNewEcgDataReportListener(listener)
+```
+
+###### 参数解释
+
+| 参数名   | 类型                      | 备注              |
+| -------- | ------------------------- | ----------------- |
+| listener | INewECGDataReportListener | 新ecg数据上报回调 |
+
+###### 返回数据
+
+**INewECGDataReportListener** -- 新ecg数据上报回调
+
+```java
+/**
+ * 新的ECG测量数据 上报数据监听接口
+ * 只要设备端有新的测量数据诞生时触发，触发时通过{@link VPOperateManager#readECGData(BleWriteResponse bleWriteResponse, TimeData timeData, EEcgDataType eEcgDataType, IECGReadDataListener onReadDataIdFinishCallBack)}接口读取ecg数据详情
+ */
+void onNewECGDetectDataReport();
+```
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().setNewEcgDataReportListener(new INewECGDataReportListener() {
+                @Override
+                public void onNewECGDetectDataReport() {
+                    showToast("监听到设备有新的ecg测量数据上报，请读取ECG数据获取详细信息");
+                }
+            });
+```
+
+
+
 #### ECG数据读取
 
 ###### 前提
@@ -3225,6 +3313,8 @@ val serverUICount = VpSpGetUtil.getVpSpVariInstance(applicactionContext).watchui
 var isSupport = (bigTranType == 2 && serverUICount > 0)
 ```
 
+**注意⚠️ **：表盘传输需要增加一个异常保护场景：手表电量很低时，如果发起表盘传输，在传输过程中手表可能会因低电关机，重新充电后，表盘会变黑。 我们建议每次传输前，先读取一遍手表当前电量，如果电量状态为低电，则禁止传输。
+
 #### 流程
 
 设置来自服务器表盘UI的步骤大致分为以下几步:
@@ -3632,6 +3722,8 @@ OnSetJLWatchDialListener ： 杰理服务器表盘传输监听
 #### 前提
 
 设备需支持照片表盘
+
+**注意⚠️ **：表盘传输需要增加一个异常保护场景：手表电量很低时，如果发起表盘传输，在传输过程中手表可能会因低电关机，重新充电后，表盘会变黑。 我们建议每次传输前，先读取一遍手表当前电量，如果电量状态为低电，则禁止传输。
 
 #### 流程
 
@@ -4153,32 +4245,32 @@ public interface ISocialMsgDataListener extends IListener {
 
 FunctionSocailMsgData：消息通知状态
 
-| 成员名        | 类型            | 描述            |
-| ------------- | --------------- | --------------- |
-| phone         | EFunctionStatus | 电话            |
-| msg           | EFunctionStatus | 短信            |
-| wechat        | EFunctionStatus | 微信            |
-| qq            | EFunctionStatus | QQ              |
-| sina          | EFunctionStatus | 新浪            |
-| facebook      | EFunctionStatus | Facebook        |
-| twitter       | EFunctionStatus | 推特 Twitter    |
-| flickr        | EFunctionStatus | Flickr          |
-| Linkin        | EFunctionStatus | 领克 Linkin     |
-| whats         | EFunctionStatus | Whats           |
-| line          | EFunctionStatus | Line            |
-| instagram     | EFunctionStatus | Instagram       |
-| snapchat      | EFunctionStatus | Snapchat        |
-| skype         | EFunctionStatus | Skype           |
-| gmail         | EFunctionStatus | Gmail           |
-| dingding      | EFunctionStatus | 钉钉 dingding   |
-| wxWork        | EFunctionStatus | 企业微信 wxWork |
-| tikTok        | EFunctionStatus | 抖音 TikTok     |
-| telegram      | EFunctionStatus | Telegram        |
-| connected2_me | EFunctionStatus | Connected2Me    |
-| kakaoTalk     | EFunctionStatus | KakaoTalk       |
-| messenger     | EFunctionStatus | Messenger       |
-| other         | EFunctionStatus | 其他消息        |
-| shieldPolice  | EFunctionStatus | 警右            |
+| 成员名        | 类型            | 描述             |
+| ------------- | --------------- | ---------------- |
+| phone         | EFunctionStatus | 电话             |
+| msg           | EFunctionStatus | 短信             |
+| wechat        | EFunctionStatus | 微信             |
+| qq            | EFunctionStatus | QQ               |
+| sina          | EFunctionStatus | 新浪             |
+| facebook      | EFunctionStatus | Facebook         |
+| twitter       | EFunctionStatus | X(原推特twitter) |
+| flickr        | EFunctionStatus | Flickr           |
+| Linkin        | EFunctionStatus | 领克 Linkin      |
+| whats         | EFunctionStatus | Whats            |
+| line          | EFunctionStatus | Line             |
+| instagram     | EFunctionStatus | Instagram        |
+| snapchat      | EFunctionStatus | Snapchat         |
+| skype         | EFunctionStatus | Skype            |
+| gmail         | EFunctionStatus | Gmail            |
+| dingding      | EFunctionStatus | 钉钉 dingding    |
+| wxWork        | EFunctionStatus | 企业微信 wxWork  |
+| tikTok        | EFunctionStatus | 抖音 TikTok      |
+| telegram      | EFunctionStatus | Telegram         |
+| connected2_me | EFunctionStatus | Connected2Me     |
+| kakaoTalk     | EFunctionStatus | KakaoTalk        |
+| messenger     | EFunctionStatus | Messenger        |
+| other         | EFunctionStatus | 其他消息         |
+| shieldPolice  | EFunctionStatus | 警右             |
 
 EFunctionStatus：功能状态（枚举类型）
 
@@ -4196,7 +4288,7 @@ EFunctionStatus：功能状态（枚举类型）
 
 1. 手机来电消息通知
 2. 手机短信消息通知
-3. 社交消息通知（各类app的通知消息如微信，QQ，推特等）
+3. 社交消息通知（各类app的通知消息如微信，QQ，X(原推特)等）
 
 #### 消息发送
 
@@ -4250,7 +4342,7 @@ SINA((byte) 0x04),
  */
 FACEBOOK((byte) 0x05),
 /**
- * 推特
+ * X(原推特twitter)
  */
 TWITTER((byte) 0x06),
 /**
@@ -6274,6 +6366,9 @@ VPOperateManager.getInstance().settingSpo2hAutoDetect({
 2. 日常佩戴手表产生的血糖数据读取
 3. 手动血糖测量
 4. 血糖私人校准模式读取和设置
+5. 血糖多校准模式读取和设置
+
+
 
 #### 血糖监测开关和单位设置
 
@@ -6430,6 +6525,8 @@ public class OriginData3 extends OriginData {
 | ------------ | ----- | -------- |
 | bloodGlucose | float | mmol/L   |
 
+
+
 #### 血糖测量
 
 ##### 开启血糖测量
@@ -6502,6 +6599,8 @@ EBloodGlucoseStatus
 | BUSY          | 设备正忙       |
 | WEARING_ERROR | 佩戴错误       |
 
+
+
 #### 血糖私人模式
 
 ##### 血糖私人模式读取
@@ -6569,6 +6668,116 @@ VPOperateManager.getInstance().setBloodGlucoseAdjustingData(fValue, isOpen, writ
      */
     void onBloodGlucoseAdjustingSettingFailed();
 ```
+
+
+
+#### 血糖多校准模式
+
+###### 前提
+
+需设备支持血糖多校准模式，判断条件如下：
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportBloodGlucoseMultipleAdjusting
+```
+
+##### 读取血糖多校准模式数据
+
+需设备支持血糖多校准模式
+
+###### 接口
+
+```kotlin
+readMultipleCalibrationBGValue(bleWriteResponse, listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                          | 备注           |
+| ---------------- | ----------------------------- | -------------- |
+| bleWriteResponse | IBleWriteResponse             | 写入操作的监听 |
+| listener         | AbsBloodGlucoseChangeListener | 血糖操作回调   |
+
+###### 读取成功回调
+
+```java
+ /**
+     * 多校准模式读取成功
+     *
+     * @param isOpen    是否打开
+     * @param breakfast 早餐
+     * @param lunch     中餐
+     * @param dinner    晚餐
+     */
+    void onBGMultipleAdjustingReadSuccess(boolean isOpen, MealInfo breakfast, MealInfo lunch, MealInfo dinner);
+```
+
+###### 读取失败回调
+
+```java
+/**
+     * 多校准模式读取失败
+     */
+    void onBGMultipleAdjustingReadFailed();
+```
+
+**MealInfo** -- 多校准模式数据
+
+| 变量              | 类型    | 备注                                              |
+| ----------------- | ------- | ------------------------------------------------- |
+| index             | Int     | 当前餐的tag。 1：早餐，2：中餐，3：晚餐。         |
+| bgBeforeMeal      | Float   | 餐前血糖校准值，单位mmol/L                        |
+| bgAfterMeal       | Float   | 餐后血糖校准值，单位mmol/L                        |
+| bgBeforeMeal_mgDL | Int     | 餐前血糖校准值，单位mg/dL                         |
+| bgAfterMeal_mgDL  | Int     | 餐后血糖校准值，单位mg/dL                         |
+| beforeMealTime    | Int     | 餐前时间(分钟)：小时+分钟，例如：08:30  = 8*60+30 |
+| afterMealTime     | Int     | 餐后时间(分钟)：小时+分钟                         |
+| isUnitMmolL       | Boolean | 单位是否是mmol/L ，优先设置                       |
+
+##### 设置血糖多校准模式数据
+
+需设备支持血糖多校准模式
+
+###### 接口
+
+```kotlin
+settingMultipleCalibrationBGValue(isOpen, breakfast, lunch, dinner, bleWriteResponse, listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                          | 备注               |
+| ---------------- | ----------------------------- | ------------------ |
+| isOpen           | Boolean                       | 是否打开多校准模式 |
+| breakfast        | MealInfo                      | 早餐多校准数据     |
+| lunch            | MealInfo                      | 午餐多校准数据     |
+| dinner           | MealInfo                      | 晚餐多校准数据     |
+| bleWriteResponse | IBleWriteResponse             | 写入操作的监听     |
+| listener         | AbsBloodGlucoseChangeListener | 血糖操作的回调     |
+
+###### 设置成功回调
+
+```java
+/**
+ * 多校准模式设置成功
+ *
+ */
+void onBGMultipleAdjustingSettingSuccess();
+```
+
+###### 设置失败回调
+
+```java
+/**
+ * 多校准模式设置失败
+ */
+void onBGMultipleAdjustingSettingFailed();
+```
+
+**注意：**
+
+1. 两餐之间时间间隔必须大于2小时；
+2. 餐后时间必须大于餐前时间
 
 
 
@@ -7892,6 +8101,8 @@ VPOperateManager.getInstance().stopCamera(
 
 设备已连接
 
+**注意：**OTA过程较长，如果电池电量不足，传输过程可能会因低电关机，建议电池电量在30%以上，才允许升级；
+
 ###### 接口
 
 在【[验证密码](#验证密码操作)】操作后，返回的pwdDataListener数据中包含了当前固件版本号
@@ -8087,6 +8298,10 @@ private void startOTA() {
     }
 ```
 
+
+
+
+
 ## 联系人功能
 
 前提
@@ -8255,7 +8470,7 @@ VPOperateManager.getInstance().deleteContact(contact, IContactOptListener, IBleW
 
 ### 移动联系人
 
-移动联系人是将设备端两个联系的排序互换。
+移动联系人是将设备端两个联系人的排序互换。
 
 代码示例：
 
@@ -8392,3 +8607,467 @@ VPOperateManager.getInstance().setSOSCallTimes(callTimes, new ISOSCallTimesListe
     }
 });
 ```
+
+
+
+
+
+## 身体成分功能
+
+前提：需设备支持身体成分功能，判断条件如下：
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportBodyComponent
+```
+
+注：以下所有接口都需在满足设备支持身体成分功能下才能调用
+
+#### 读取身体成分ID(设备手动测量数据)
+
+###### 前提
+
+需设备支持身体成分功能
+
+###### 接口
+
+```
+readBodyComponentId(bleWriteResponse, readIdListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                         | 描述                             |
+| ---------------- | ---------------------------- | -------------------------------- |
+| bleWriteResponse | IBleWriteResponse            | 写入操作的监听                   |
+| readIdListener   | IBodyComponentReadIdListener | 身体成分读取测量保存的数据ID回调 |
+
+###### 返回数据
+
+**IBodyComponentReadIdListener** -- 身体成分读取测量保存的数据ID回调
+
+```kotlin
+/**
+ * 读取ID结束回调
+ * @param ids 读取到的id列表
+ */
+fun readIdFinish(ids: ArrayList<Int>)
+```
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().readBodyComponentId(bleWriteResponse, object:IBodyComponentReadIdListener{
+        override fun readIdFinish(ids: ArrayList<Int>) {
+            val msg = "读取身体成分数据ID列表：$ids"
+        }
+})
+```
+
+
+
+#### 读取身体成分数据(设备手动测量)
+
+###### 前提
+
+需设备支持身体成分功能
+
+###### 接口
+
+```kotlin
+readBodyComponentData(bleWriteResponse, readDataListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                           | 描述                       |
+| ---------------- | ------------------------------ | -------------------------- |
+| bleWriteResponse | IBleWriteResponse              | 写入操作的监听             |
+| readDataListener | IBodyComponentReadDataListener | 读取身体成分数据的数据回调 |
+
+###### 返回数据
+
+**IBodyComponentReadDataListener** --读取身体成分数据的数据回调
+
+```kotlin
+/**
+ * 数据读取完毕
+ *
+ * @param bodyComponentList 身体成分数据
+ */
+fun readBodyComponentDataFinish(bodyComponentList: List<BodyComponent>?)
+```
+
+**BodyComponent** -- 身体成分数据
+
+| 变量名             | 类型  | 描述                                                         |
+| ------------------ | ----- | ------------------------------------------------------------ |
+| BMI                | Float | BMI有效范围【4.0，1114.0】，保留一位小数，上报的值是10倍，下同 |
+| bodyFatRate        | Float | 体脂率，有效范围【2.0，48.0】%                               |
+| fatRate            | Float | 脂肪量，有效范围【10.0，248.0】kg                            |
+| FFM                | Float | 去脂体重，有效范围【1.0，132.0】kg                           |
+| muscleRate         | Float | 肌肉率，有效范围【39.0，90.0】%                              |
+| muscleMass         | Float | 肌肉量，有效范围【9.0，248.0】kg                             |
+| subcutaneousFat    | Float | 皮下脂肪，有效范围【1.0，47.0】%                             |
+| bodyWater          | Float | 体内水分，有效范围【28.0，79.0】%                            |
+| waterContent       | Float | 含水量，有效范围【7.0，217.0】kg                             |
+| skeletalMuscleRate | Float | 骨骼肌率，有效范围【13.0，69.0】%                            |
+| boneMass           | Float | 骨量，有效范围【2.3，4.8】kg                                 |
+| proteinProportion  | Float | 蛋白质占比，有效范围【4.0，26.0】%                           |
+| proteinMass        | Float | 蛋白质量，有效范围【1.0，71.0】kg                            |
+| basalMetabolicRate | Float | 基础代谢率，有效范围【25，14995】kcal                        |
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().readBodyComponentData(bleWriteResponse, object : IBodyComponentReadDataListener {
+    override fun readBodyComponentDataFinish(bodyComponentList: List<BodyComponent>?) {
+        HBLogger.bleConnectLog("【读取身体成分数据成功】bodyComponentList+${bodyComponentList.toString()}")
+
+    }
+})
+```
+
+
+
+#### 设置身体成分(设备手动测量)数据上报监听
+
+###### 接口
+
+```kotlin
+setBodyComponentReportListener(reportListener)
+```
+
+###### 参数解释
+
+| 参数名         | 类型                            | 描述                              |
+| -------------- | ------------------------------- | --------------------------------- |
+| reportListener | INewBodyComponentReportListener | 新的身体成分测量数据 主动上报监听 |
+
+###### 返回数据
+
+**INewBodyComponentReportListener** --新的身体成分测量数据 主动上报监听
+
+```kotlin
+/**
+ * 新的身体成分测量数据 上报数据监听接口
+ * 只要设备端有新的测量数据诞生时触发，触发时通过[VPOperateManager.readBodyComponentData]接口读取新的身体成分测量数据
+ */
+fun onNewBodyComponentReport()
+```
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().setBodyComponentReportListener(object : INewBodyComponentReportListener {
+            override fun onNewBodyComponentReport() {
+                "新的身体成分数据上报-----".logd()
+                
+            }
+        })
+```
+
+
+
+#### 开始测量身体成分
+
+###### 前提
+
+设置支持身体成分
+
+###### 接口
+
+```kotlin
+startDetectBodyComponent(bleWriteResponse, bodyDetectListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                         | 描述             |
+| ---------------- | ---------------------------- | ---------------- |
+| bleWriteResponse | BleWriteResponse             | 写入操作的监听   |
+| detectListener   | IBodyComponentDetectListener | 身体成分测量回调 |
+
+###### 返回数据
+
+**IBodyComponentDetectListener** -- 身体成分测量回调
+
+```kotlin
+/**
+ * 测量中回调
+ * @param progress 测量进度
+ * @param leadState 导联状态：0->导联通过；1->导联脱落，连续4个导联脱落后，app主动发停止测量给设备
+ */
+fun onDetecting(progress: Int, leadState: Int)
+
+/**
+ * 测量成功回调
+ * @param bodyComponent 本次的身体成分数据
+ */
+fun onDetectSuccess(bodyComponent: BodyComponent)
+
+/**
+ * 测量失败
+ * @param detectState 失败原因
+ */
+fun onDetectFailed(detectState: DetectState)
+
+/**
+ * 停止测量
+ */
+fun onDetectStop()	
+```
+
+**DetectState** -- 测量状态枚举
+
+```kotlin
+PROGRESS(0, "测量中"),
+SUCCESS(1, "测量成功-结果包"),
+FAILED(2, "测量失败-无结果"),
+BUSY(3, "设备正忙"),
+LOW_POWER(4, "低电")
+```
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().startDetectBodyComponent(bleWriteResponse,object :IBodyComponentDetectListener{
+    override fun onDetecting(progress: Int, leadState: Int) {
+        "【身体成分测量】onDetecting：$progress,$leadState".logd()
+    }
+
+    override fun onDetectSuccess(bodyComponent: BodyComponent) {
+        "【身体成分测量】onDetectSuccess：${bodyComponent}".logd()
+    }
+
+    override fun onDetectFailed(detectState: DetectState) {
+        "【身体成分测量】onDetectFailed：${detectState}".loge()
+    }
+
+    override fun onDetectStop() {
+        "【身体成分测量】onDetectStop".loge()
+    }
+
+})
+```
+
+
+
+#### 结束身体成分测量
+
+###### 前提
+
+设备支持身体成分功能且已开始身体成分测量
+
+###### 接口
+
+```
+stopDetectBodyComponent(bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型             | 描述           |
+| ---------------- | ---------------- | -------------- |
+| bleWriteResponse | BleWriteResponse | 写入操作的监听 |
+
+###### 返回数据
+
+无
+
+###### 示例代码
+
+```kotlin
+ VPOperateManager.getInstance().stopDetectBodyComponent(bleWriteResponse)
+```
+
+
+
+
+
+## 血液成分功能
+
+需设备支持血液成分功能，判断条件如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportBloodComponent
+```
+
+#### 血液成分日常数据读取
+
+【[读取日常数据](##读取日常数据)】中五分钟原始数据包含了血液成分相关数据返回
+
+
+
+#### 读取血液成分校准值
+
+###### 前提
+
+需设备支持血液成分功能
+
+###### 接口
+
+```
+readBloodComponentCalibration(bleWriteResponse, optListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 描述             |
+| ---------------- | -------------------------- | ---------------- |
+| bleWriteResponse | BleWriteResponse           | 写入操作的监听   |
+| optListener      | IBloodComponentOptListener | 血液成分操作监听 |
+
+###### 返回数据
+
+**IBloodComponentOptListener** -- 血液成分操作回调
+
+```kotlin
+/**
+ * 血液成分校准读取成功
+ * @param isOpen 是否打开
+ * @param bloodComposition 血液成分校准值
+ */
+fun onBloodCompositionReadSuccess(isOpen: Boolean, bloodComposition: BloodComponent)
+
+/**
+ * 血液成分校准读取失败
+ */
+fun onBloodCompositionReadFailed()
+
+/**
+ * 血液成分校准值设置成功
+ * @param isOpen 是否打开
+ * @param bloodComposition 血液成分校准值
+ */
+fun onBloodCompositionSettingSuccess(isOpen: Boolean, bloodComposition: BloodComponent)
+
+/**
+ * 血液成分校准值设置失败
+ */
+fun onBloodCompositionSettingFailed()
+```
+
+**BloodComponent** -- 血液成分校准值，同【[读取日常数据](##读取日常数据)】返回的类一致
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().readBloodComponentCalibration(bleWriteResponse, optListener)
+```
+
+
+
+#### 设置血液成分校准值
+
+###### 前提
+
+设备支持血液成分功能
+
+###### 接口
+
+```
+settingBloodComponentCalibration(bleWriteResponse, isOpen, bloodComponent, optListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 描述                 |
+| ---------------- | -------------------------- | -------------------- |
+| bleWriteResponse | BleWriteResponse           | 写入操作的监听       |
+| isOpen           | Boolean                    | 是否开启血液成分校准 |
+| bloodComponent   | BloodComponent             | 血液成分校准值       |
+| optListener      | IBloodComponentOptListener | 血液成分操作监听     |
+
+###### 返回数据
+
+**IBloodComponentOptListener** -- 血液成分操作监听，同【[读取血液成分校准值](####读取血液成分校准值)】返回一致
+
+###### 示例代码
+
+```kotlin
+ VPOperateManager.getInstance().settingBloodComponentCalibration(bleWriteResponse, isOpen, bloodComponent, optListener)
+```
+
+
+
+#### 开始血液成分测量
+
+###### 前提
+
+设备需支持血液成分功能
+
+###### 接口
+
+```kotlin
+startDetectBloodComponent(bleWriteResponse, isUseCalibrationMode, detectListener)
+```
+
+###### 参数解释
+
+| 参数名               | 类型                          | 描述             |
+| -------------------- | ----------------------------- | ---------------- |
+| bleWriteResponse     | BleWriteResponse              | 写入操作的监听   |
+| isUseCalibrationMode | Boolean                       | 是否使用校准模式 |
+| detectListener       | IBloodComponentDetectListener | 血液成分测量回调 |
+
+###### 数据返回
+
+**IBloodComponentDetectListener** -- 血液成分测量回调
+
+```kotlin
+/**
+ * 检测失败
+ */
+fun onDetectFailed(errorState: EBloodComponentDetectState)
+
+/**
+ * 检测中
+ * @param progress 检测进度
+ * @param bloodComponent 血液成分
+ */
+fun onDetecting(progress: Int, bloodComponent: BloodComponent)
+
+/**
+ *
+ */
+fun onDetectStop()
+
+/**
+ * 检测完成
+ * @param bloodComponent 血液成分
+ */
+fun onDetectComplete(bloodComponent: BloodComponent)
+```
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().startDetectBloodComponent(bleWriteResponse, isUseCalibrationMode, detectListener)
+```
+
+
+
+#### 停止血液功能成分测量
+
+###### 前
+
+设备需支持血液且已开启血液成分测量
+
+###### 接口
+
+```
+stopDetectBloodComponent(bleWriteResponse)
+```
+
+###### 返回数据
+
+无
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().stopDetectBloodComponent {
+
+}
+```
+
