@@ -12,6 +12,7 @@
 | 1.0.6 | 增加血糖多校准模式的读取和设置                               | 2023.09.19 |
 | 1.0.7 | 1.推特改名为X(原推特)<br />2.增加身体成分、血液成分相关功能说明<br />3.增加血液成分检测开关、尿酸/血脂单位功能设置<br />4.增加ecg上报接口 | 2023.09.27 |
 | 1.0.8 | 1.身体成分增加单位显示                                       | 2023.10.25 |
+| 1.0.9 | 读取身体成分数据接口返回增加测量时间、测量秒数等说明         | 2023.11.24 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -8470,7 +8471,7 @@ VPOperateManager.getInstance().deleteContact(contact, IContactOptListener, IBleW
 
 ### 移动联系人
 
-移动联系人是将设备端两个联系人的排序互换。
+移动联系人是将设备端两个联系的排序互换。
 
 代码示例：
 
@@ -8699,22 +8700,25 @@ fun readBodyComponentDataFinish(bodyComponentList: List<BodyComponent>?)
 
 **BodyComponent** -- 身体成分数据
 
-| 变量名             | 类型  | 描述                                                         |
-| ------------------ | ----- | ------------------------------------------------------------ |
-| BMI                | Float | BMI有效范围【4.0，1114.0】，保留一位小数，上报的值是10倍，下同 |
-| bodyFatRate        | Float | 体脂率，有效范围【2.0，48.0】%                               |
-| fatRate            | Float | 脂肪量，有效范围【10.0，248.0】kg                            |
-| FFM                | Float | 去脂体重，有效范围【1.0，132.0】kg                           |
-| muscleRate         | Float | 肌肉率，有效范围【39.0，90.0】%                              |
-| muscleMass         | Float | 肌肉量，有效范围【9.0，248.0】kg                             |
-| subcutaneousFat    | Float | 皮下脂肪，有效范围【1.0，47.0】%                             |
-| bodyWater          | Float | 体内水分，有效范围【28.0，79.0】%                            |
-| waterContent       | Float | 含水量，有效范围【7.0，217.0】kg                             |
-| skeletalMuscleRate | Float | 骨骼肌率，有效范围【13.0，69.0】%                            |
-| boneMass           | Float | 骨量，有效范围【2.3，4.8】kg                                 |
-| proteinProportion  | Float | 蛋白质占比，有效范围【4.0，26.0】%                           |
-| proteinMass        | Float | 蛋白质量，有效范围【1.0，71.0】kg                            |
-| basalMetabolicRate | Float | 基础代谢率，有效范围【25，14995】kcal                        |
+| 变量名             | 类型     | 描述                                                         |
+| ------------------ | -------- | ------------------------------------------------------------ |
+| BMI                | Float    | BMI有效范围【4.0，1114.0】，保留一位小数，上报的值是10倍，下同 |
+| bodyFatRate        | Float    | 体脂率，有效范围【2.0，48.0】%                               |
+| fatRate            | Float    | 脂肪量，有效范围【10.0，248.0】kg                            |
+| FFM                | Float    | 去脂体重，有效范围【1.0，132.0】kg                           |
+| muscleRate         | Float    | 肌肉率，有效范围【39.0，90.0】%                              |
+| muscleMass         | Float    | 肌肉量，有效范围【9.0，248.0】kg                             |
+| subcutaneousFat    | Float    | 皮下脂肪，有效范围【1.0，47.0】%                             |
+| bodyWater          | Float    | 体内水分，有效范围【28.0，79.0】%                            |
+| waterContent       | Float    | 含水量，有效范围【7.0，217.0】kg                             |
+| skeletalMuscleRate | Float    | 骨骼肌率，有效范围【13.0，69.0】%                            |
+| boneMass           | Float    | 骨量，有效范围【2.3，4.8】kg                                 |
+| proteinProportion  | Float    | 蛋白质占比，有效范围【4.0，26.0】%                           |
+| proteinMass        | Float    | 蛋白质量，有效范围【1.0，71.0】kg                            |
+| basalMetabolicRate | Float    | 基础代谢率，有效范围【25，14995】kcal                        |
+| timeBean           | TimeData | 此次测量的时间                                               |
+| duration           | Int      | 测量持续时间                                                 |
+| idType             | Int      | 测量设备类型：1:设备测试，2: App测试                         |
 
 ###### 示例代码
 
