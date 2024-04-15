@@ -13,6 +13,7 @@
 | 1.0.7 | 1.推特改名为X(原推特)<br />2.增加身体成分、血液成分相关功能说明<br />3.增加血液成分检测开关、尿酸/血脂单位功能设置<br />4.增加ecg上报接口 | 2023.09.27 |
 | 1.0.8 | 1.身体成分增加单位显示                                       | 2023.10.25 |
 | 1.0.9 | 读取身体成分数据接口返回增加测量时间、测量秒数等说明         | 2023.11.24 |
+| 1.1.0 | 1.增加获取血糖风险等级相关说明；<br/>2.体温读取增加05标志位判断。 | 2024.04.15 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -735,24 +736,26 @@ void onReadOriginComplete();
 
 **OriginData** -- 5分钟的原始数据
 
-| 变量          | 类型     | 备注                                                         |
-| ------------- | -------- | ------------------------------------------------------------ |
-| date          | String   | 睡眠日期                                                     |
-| allPackage    | Int      | 当天数据的总包数                                             |
-| packageNumber | Int      | 此数据在当天的位置                                           |
-| mTime         | TimeData | 精准时间                                                     |
-| rateValue     | Int      | 心率值，范围[30-200]                                         |
-| sportValue    | Int      | 运动量值[0-65536],值越大代表运动越剧烈共分为5个等级，分别是[0-220],[201-700],[701-1400],[1401-3200],[3201-65535] |
-| stepValue     | Int      | 计步值                                                       |
-| highValue     | Int      | 高压值，范围[60-300]                                         |
-| lowValue      | Int      | 低压值，范围[20-200]                                         |
-| wear          | Int      | 佩戴标志位                                                   |
-| tempOne       | Int      | 预留值                                                       |
-| tempTwo       | Int      | 预留值                                                       |
-| calValue      | Double   | 消耗的卡路里值                                               |
-| disValue      | Double   | 运动的总距离km                                               |
-| calcType      | Int      | 计算方式：0 表示传统算法，1 表示新算法公式，2表示运动模式的设备 |
-| drankPartOne  | String   | 暂预留                                                       |
+| 变量            | 类型     | 备注                                                         |
+| --------------- | -------- | ------------------------------------------------------------ |
+| date            | String   | 睡眠日期                                                     |
+| allPackage      | Int      | 当天数据的总包数                                             |
+| packageNumber   | Int      | 此数据在当天的位置                                           |
+| mTime           | TimeData | 精准时间                                                     |
+| rateValue       | Int      | 心率值，范围[30-200]                                         |
+| sportValue      | Int      | 运动量值[0-65536],值越大代表运动越剧烈共分为5个等级，分别是[0-220],[201-700],[701-1400],[1401-3200],[3201-65535] |
+| stepValue       | Int      | 计步值                                                       |
+| highValue       | Int      | 高压值，范围[60-300]                                         |
+| lowValue        | Int      | 低压值，范围[20-200]                                         |
+| wear            | Int      | 佩戴标志位                                                   |
+| tempOne         | Int      | 预留值                                                       |
+| tempTwo         | Int      | 预留值                                                       |
+| calValue        | Double   | 消耗的卡路里值                                               |
+| disValue        | Double   | 运动的总距离km                                               |
+| calcType        | Int      | 计算方式：0 表示传统算法，1 表示新算法公式，2表示运动模式的设备 |
+| drankPartOne    | String   | 暂预留                                                       |
+| baseTemperature | Double   | 体表温度，当VpSpGetUtil.isSupportReadTempture && VpSpGetUtil.getTemperatureType == 时值有效 |
+| temperature     | Double   | 体温，当VpSpGetUtil.isSupportReadTempture && VpSpGetUtil.getTemperatureType == 时值有效 |
 
 **OriginHalfHourData** -- 30分钟数据
 
@@ -982,6 +985,7 @@ fun onOriginSpo2OriginListDataChange(originSpo2hDataList:List<Spo2hOriginData>)
 | corrects       | IntArray       | 血氧矫正值字符串数组 |
 | bloodGlucose   | Int            | 血糖值               |
 | bloodComponent | BloodComponent | 血液成分             |
+|                |                |                      |
 
 **BloodComponent** --血液成分
 
@@ -2081,6 +2085,12 @@ VPOperateManager.getInstance().stopDetectTempture({
 
 ```kotlin
 VpSpGetUtil.getVpSpVariInstance(requireContext()).isSupportReadTempture
+```
+
+**注意：**当设备支持体温读取，且设备体温类型为5时，设备通过[读取日常数据功能](#读取日常数据功能)获取，无需调用以下readTemptureDataBySetting接口，判断如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(requireContext()).isSupportReadTempture && VpSpGetUtil.getVpSpVariInstance(requireContext()).getTemperatureType == 5
 ```
 
 ###### 接口
@@ -6508,23 +6518,49 @@ public class OriginData3 extends OriginData {
      * 血糖值
      */
     public float bloodGlucose;
-
-    public float getBloodGlucose() {
-        return bloodGlucose;
-    }
-
-    public void setBloodGlucose(float bloodGlucose) {
-        this.bloodGlucose = bloodGlucose;
-    }
     
+    /**
+    * 血糖风险等级
+ 	*/
+    public EBloodGlucoseRiskLevel bloodGlucoseRiskLevel;
+
+
   ...
 }
 
 ```
 
-| 参数名       | 类型  | 默认单位 |
-| ------------ | ----- | -------- |
-| bloodGlucose | float | mmol/L   |
+| 参数名                | 类型                   | 默认单位 |
+| --------------------- | ---------------------- | -------- |
+| bloodGlucose          | float                  | mmol/L   |
+| bloodGlucoseRiskLevel | EBloodGlucoseRiskLevel | 无       |
+
+```java
+public enum EBloodGlucoseRiskLevel {
+    /**
+     * 低风险
+     */
+    LOW,
+    /**
+     * 中风险
+     */
+    MIDDLE,
+    /**
+     * 高风险
+     */
+    HIGH,
+    /**
+     * 无等级
+     */
+    NONE,
+}
+```
+
+注意：只有设备支持血糖风险评估时，bloodGlucoseRiskLevel才有效，其他情况下level无用，设备是否支持血糖风险评估判断如下：
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportBloodGlucoseRiskAssessment
+```
 
 
 
@@ -6553,14 +6589,15 @@ VPOperateManager.getInstance().startBloodGlucoseDetect(writeResponse,listener)
 
 ###### 血糖测量中
 
-```
+```java
  /**
      * 血糖测量出值
      *
      * @param progress     测量进度
      * @param bloodGlucose 血糖值
+     * @param bloodGlucose 血糖风险等级，只有设备支持血糖风险评估时，该值才有效，其他情况下无效
      */
-    void onBloodGlucoseDetect(int progress, float bloodGlucose);	
+    void onBloodGlucoseDetect(int progress, float bloodGlucose,EBloodGlucoseRiskLevel level);
 
 ```
 
