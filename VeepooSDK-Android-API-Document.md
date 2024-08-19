@@ -1,4 +1,4 @@
-# Android SDK API Documentation
+# Android SDK API Document
 
 
 | Version | Modifications                                                | Modified Date |
