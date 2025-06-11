@@ -15,6 +15,8 @@
 | 1.0.9   | 1.Read body composition data interface returns the added measurement time, measurement seconds, etc. | 2023.11.24    |
 | 1.1.0   | 1. Added instructions for obtaining blood sugar risk level;<br/>2. Added 05 flag judgment for body temperature reading. | 2024.04.15    |
 | 1.1.1   | 1. Synchronize personal information API to add weight parameter description;<br />2. Multi-level skin color setting (device support required). | 2024.11.30    |
+| 1.1.2   | 1.Read the comments related to recording the packet position required for deleting sports mode data. | 2024.12.12    |
+| 1.1.3   | 1.Add description for the automatic measurement read/set interface (0xB3); <br />2.Add relevant interfaces for reading manual measurement data (blood pressure) | 2025.06.10    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -5015,7 +5017,7 @@ readSportModelOrigin(bleWriteResponse, sportModelOriginListener)
 fun onReadOriginProgress(progress: Float)
 
 /***
-* Returns the details of reading. The location of this package needs to be remembered. When reading data next time, pass in the location of this package to avoid repeated reading
+* Returns the details of reading.
 *
 * @param day data flag in the watch [0=today, 1=yesterday, 2=the day before yesterday]
 * @param date data date, format yyyy-mm-dd
@@ -8997,5 +8999,337 @@ None
 VPOperateManager.getInstance().stopDetectBloodComponent {
 
 }
+```
+
+
+
+## Reading Device Manual Measurement Data
+
+Supports reading multiple types of data. The following condition must be met for reading:
+
+**Blood Pressure** Whether reading is supported: It must support pneumatic blood pressure to be readable. The judgment code is as follows:
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportBumpBp
+```
+
+**Others** Other data types currently do not support reading manual measurement data. Support will be added in the future.
+
+#### Reading Device Manual Measurement Data
+
+###### Prerequisites
+Device support is required.
+
+###### Interface
+
+```kotlin
+readDeviceManualData(bleWriteResponse, timeStampSecond, dataTypeList, dataListener)
+```
+
+###### Parameter Explanation
+| Parameter Name   | Type                            | Description                                                  |
+| ---------------- | ------------------------------- | ------------------------------------------------------------ |
+| bleWriteResponse | BleWriteResponse                | Listener for write operations                                |
+| timeStampSecond  | long                            | Timestamp in seconds. Device only reports data newer than this timestamp. 0 indicates no previous read |
+| dataTypeList     | List<DeviceManualDataType>      | Data types to read. Use `DeviceManualDataType.ALL` for all types |
+| dataListener     | IDeviceManualDetectDataListener | Listener for manual measurement data reading                 |
+
+**DeviceManualDataType** - Data types for reading
+```kotlin
+enum class DeviceManualDataType(val bitPosition: Int) {
+    /**
+     * 0x00: Blood Pressure<br>
+     * 0x01: Heart Rate<br>
+     * 0x02: Blood Glucose<br>
+     * 0x03: Stress<br>
+     * 0x04: Blood Oxygen<br>
+     * 0x05: Body Temperature<br>
+     * 0x06: MET<br>
+     * 0x07: HRV<br>
+     * 0x08: Blood Composition<br>
+     * 0x09: Mini Checkup<br>
+     * 0x0A: Emotion<br>
+     * 0x0B: Fatigue<br>
+     * 0x0C: Skin Conductance
+     */
+    BLOOD_PRESSURE(0),
+    HEART_RATE(1),
+    BLOOD_GLUCOSE(2),
+    STRESS(3),
+    BLOOD_OXYGEN(4),
+    BODY_TEMPERATURE(5),
+    MET(6),
+    HRV(7),
+    BLOOD_COMPOSITION(8),
+    MINI_CHECKUP(9),
+    EMOTION(10),            // Emotion (bit 10)
+    FATIGUE(11),            // Fatigue (bit 11)
+    SKIN_CONDUCTANCE(12),   // Skin Conductance (bit 12)
+    ALL(33);
+
+    // Calculate corresponding bitmask
+    val bitMask: Int
+        get() = 1 shl bitPosition
+}
+```
+
+###### Returned Data
+
+**IDeviceManualDetectDataListener** - Manual measurement data callback
+
+```kotlin
+/**
+ * Blood pressure manual measurement data callback
+ *
+ * @param bloodPressureManualDataList Returns all manual blood pressure measurement data
+ */
+fun onBloodPressureDataChange(bloodPressureManualDataList: List<BloodPressureManualData>)
+
+/**
+ * Heart rate manual measurement data callback
+ *
+ * @param heartRateManualDataList Returns all manual heart rate measurement data
+ */
+fun onHeartRateDataChange(heartRateManualDataList: List<HeartRateManualData>)
+
+// Other callback methods follow the same pattern...
+fun onBloodGlucoseDataChange(bloodGlucoseManualDataList: List<BloodGlucoseManualData>)
+fun onPressureManualDataChange(pressureManualDataList: List<PressureManualData>)
+fun onBloodOxygenDataChange(bloodOxygenManualDataList: List<BloodOxygenManualData>)
+fun onBodyTemperatureDataChange(bodyTemperatureManualDataList: List<BodyTemperatureManualData>)
+fun onMetoManualDataChange(metoManualDataList: List<MetoManualData>)
+fun onHrvManualDataChange(hrvManualDataList: List<HrvManualData>)
+fun onBloodComponentManualDataChange(bloodComponentManualDataList: List<BloodComponentManualData>)
+fun onMiniCheckupManualDataChange(miniCheckupManualDataList: List<MiniCheckupManualData>)
+fun onEmotionManualDataChange(emotionManualDataList: List<EmotionManualData>)
+fun onFatigueManualDataChange(fatigueManualDataList: List<FatigueManualData>)
+fun onSkinConductanceManualDataChange(skinConductanceManualDataList: List<SkinConductanceManualData>)
+
+/**
+ * Returns read progress
+ *
+ * @param progress Progress value [0-1]
+ */
+fun onReadProgress(progress: Float)
+
+/**
+ * Read complete
+ */
+fun onReadComplete()
+
+/**
+ * Read failed
+ */
+fun onReadFail()
+```
+
+**BloodPressureManualData** - Manual blood pressure measurement data
+
+```java
+/**
+ * Measurement timestamp of this data
+ */
+private int timeStamp;
+
+/**
+ * Protocol type: 0x00: Pneumatic BP (details in pneumatic BP data structure)<br>
+ * 0x01: Regular BP<br>
+ * Note: When version == 1, only systolic and diastolic values are valid
+ */
+private int version;
+
+/**
+ * Measurement mode: 0: Optical, 1: Pneumatic
+ */
+private int measurementMode;
+
+/**
+ * Heart rate value
+ */
+private int heartRate;
+
+/**
+ * Systolic pressure (high BP)
+ */
+private int systolic;
+
+/**
+ * Diastolic pressure (low BP)
+ */
+private int diastolic;
+
+// Other fields follow the same translation pattern...
+private int testStatus;
+private int resultCredibility;
+private int height;   // cm
+private int weight;   // kg
+private int age;
+private boolean isMale;
+private int testTime;        // Maximum 60 seconds
+private int testFailTimeoutCount;
+private int pumpModel;
+private int afeModel;
+private int accelerationModel;
+private int mcuModel;
+private String algorithmVersion;
+private String softwareVersion;
+private int[] attitudeArray;
+private int[] sportArray;
+private int[] pressureAdcArray;
+private int[] ppgAdcArray;
+private int[] accelerationXArray;
+private int[] accelerationYArray;
+private int[] accelerationZArray;
+```
+
+**Others** - Other data types not currently supported. Response data structures not shown.
+
+```
+VPOperateManager.getInstance().readDeviceManualData(bleWriteResponse, timeStampSecond, dataTypeList, dataListener)
+```
+
+
+
+## Automatic Measurement Function
+
+Prerequisite: Device must support automatic measurement function. Judgment condition:
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportAutoMeasure
+```
+
+Note: All following interfaces require device support for automatic measurement.
+
+#### Reading Automatic Measurement Settings
+
+###### Prerequisites
+
+Device must support automatic measurement.
+
+###### Interface
+
+```markdown
+readAutoMeasureSettingData(bleWriteResponse, settingDataListener)
+```
+
+###### Parameter Explanation
+
+|   Parameter Name    |              Type               |                    Description                    |
+| :-----------------: | :-----------------------------: | :-----------------------------------------------: |
+|  bleWriteResponse   |        BleWriteResponse         |           Listener for write operations           |
+| settingDataListener | IAutoMeasureSettingDataListener | Listener returning automatic measurement settings |
+
+###### Returned Data
+
+**IAutoMeasureSettingDataListener** - Automatic measurement callback
+
+```kotlin
+/**
+ * Returns automatic measurement settings data
+ *
+ * @param autoMeasureDataList List of automatic measurement settings data
+ */
+fun onSettingDataChange(autoMeasureDataList: List<AutoMeasureData>)
+
+fun onSettingDataChangeFail()
+
+fun onSettingDataChangeSuccess()
+```
+
+**AutoMeasureData** - Automatic measurement data
+
+```kotlin
+// Protocol type
+var protocolType = 0
+
+// Function type
+var funType = EAutoMeasureType.PULSE_RATE
+
+// Function switch
+var isSwitchOpen = false
+
+// Minimum supported step unit (minutes)
+var stepUnit = 0
+
+// Supports time slot modification
+var isSlotModify = false
+
+// Supports interval modification
+var isIntervalModify = false
+
+// Supported time slot - start (minutes)
+var supportStartMinute = 0
+
+// Supported time slot - end (minutes)
+var supportEndMinute = 0
+
+// Measurement interval (minutes)
+var measureInterval = 0
+
+// Current test slot - start (minutes)
+var currentStartMinute = 0
+
+// Current test slot - end (minutes)
+var currentEndMinute = 0
+```
+
+**EAutoMeasureType** - Automatic measurement type enum
+
+```kotlin
+enum class EAutoMeasureType(val value: Int) {
+    PULSE_RATE(0),
+    BLOOD_PRESSURE(1),
+    BLOOD_GLUCOSE(2),
+    STRESS(3),
+    BLOOD_OXYGEN(4),
+    BODY_TEMPERATURE(5),
+    LORENZ(6),
+    HRV(7),
+    BLOOD_COMPOSITION(8);
+
+    companion object {
+        fun fromValue(value: Int): EAutoMeasureType? {
+            return values().find { it.value == value }
+        }
+    }
+}
+```
+
+###### Example Code
+
+```
+VPOperateManager.getInstance().readAutoMeasureSettingData(bleWriteResponse, settingDataListener)
+```
+
+
+
+#### Setting Automatic Measurement Settings
+
+###### Prerequisites
+
+Device must support automatic measurement.
+
+###### Interface
+
+```
+setAutoMeasureSettingData(bleWriteResponse, measureData, settingDataListener)
+```
+
+###### Parameter Explanation
+
+|   Parameter Name    |              Type               |           Description           |
+| :-----------------: | :-----------------------------: | :-----------------------------: |
+|  bleWriteResponse   |        BleWriteResponse         |  Listener for write operations  |
+|     measureData     |         AutoMeasureData         |   Automatic measurement data    |
+| settingDataListener | IAutoMeasureSettingDataListener | Listener for setting operations |
+
+###### Returned Data
+
+Same as in [Reading Device Manual Measurement Data]
+
+###### Example Code
+
+```
+VPOperateManager.getInstance().setAutoMeasureSettingData(bleWriteResponse, measureData, settingDataListener)
 ```
 
