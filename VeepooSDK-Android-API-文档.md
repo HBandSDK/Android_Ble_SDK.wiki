@@ -40,9 +40,9 @@ VPOperateManager.getInstance()
 ```kotlin
 init(context)
 ```
-| 参数名  	| 类型    	| 备注                        	|
-|---------	|---------	|-----------------------------	|
-| context 	| Context 	| 配置选项ApplicactionContext 	|
+| 参数名  | 类型    | 备注                        |
+| ------- | ------- | --------------------------- |
+| context | Context | 配置选项ApplicactionContext |
 
 注:所有接口仅在sdk初始化后才能调用,App运行期间，只需要初始化一次，无需重复初始化
 
@@ -65,9 +65,9 @@ startScanDevice(searchResponse)
 
 ###### 参数解释
 
-| 参数名         	| 类型           	| 备注           	|
-|----------------	|----------------	|----------------	|
-| searchResponse 	| SearchResponse 	| 扫描结果的回调 	|
+| 参数名         | 类型           | 备注           |
+| -------------- | -------------- | -------------- |
+| searchResponse | SearchResponse | 扫描结果的回调 |
 ###### 返回数据
 
 **SearchResponse**--扫描结果的回调
@@ -156,11 +156,11 @@ connectDevice(mac,connectResponse,bleNotifyResponse)
 ```
 ###### 参数解释
 
-| 参数名            	| 类型             	| 备注                                                                	|
-|-------------------	|------------------	|---------------------------------------------------------------------	|
-| mac               	| String           	| 需要连接的设备地址                                                  	|
-| connectResponse   	| IConnectResponse 	| 连接状态的回调,先返回连接状态，连接成功后，会返回蓝牙通信状态的回调 	|
-| bleNotifyResponse 	| INotifyResponse  	| 蓝牙通信状态的回调,此回调在connectResponse之后被调用                	|
+| 参数名            | 类型             | 备注                                                         |
+| ----------------- | ---------------- | ------------------------------------------------------------ |
+| mac               | String           | 需要连接的设备地址                                           |
+| connectResponse   | IConnectResponse | 连接状态的回调,先返回连接状态，连接成功后，会返回蓝牙通信状态的回调 |
+| bleNotifyResponse | INotifyResponse  | 蓝牙通信状态的回调,此回调在connectResponse之后被调用         |
 
 ###### 返回数据
 
@@ -205,16 +205,16 @@ confirmDevicePwd(bleWriteResponse,pwdDataListener,deviceFuctionDataListener，so
 ###### 参数解释 
 
 
-| 参数名         	| 类型           	| 备注           	|
-|----------------	|----------------	|----------------	|
-| bleWriteResponse 	| IBleWriteResponse 	| code 返回Code.REQUEST_SUCCESS表示向设备发送命令成功，但是发送命令成功不一定会有数据返回，返回成功只能说明设备接收到了命令，如果设备处理不了命令，则有可能没有数据返回，此接口用于开发人员查找问题 |
-| pwdDataListener 	| IPwdDataListener 	| 密码操作的数据返回监听，此处返回的数据包含:设备号，设备发布版本号，设备测试版本号，饮酒数据状态，翻腕亮屏状态，查找手机功能状态，佩戴检测功能状态 	|
-| deviceFuctionDataListener 	| IDeviceFuctionDataListener 	| 设备包含的功能的返回监听，此处返回的数据包含: 各个设备功能状态[是否支持]：血压、饮酒、久坐、心率过高提醒、微信运动、摇-摇拍照、疲劳度、血氧 	|
-| socialMsgDataListener 	| ISocialMsgDataListener 	| 电话、短信、社交软件消息的返回监听，此处返回的数据包含:是否支持接收社交软件的提醒，是否打开电话、短信、社交软件的提醒 	|
-| customSettingDataListener 	| ICustomSettingDataListener 	| 个性化设置操作的监听 	|
-| pwd 	| String 	| 密码长度为4，初使值为0000，传入密码前，请先确保是4位的数字 	|
-| mModelIs24 	| boolean 	| 时间制式，若是选择显示24小时制则传入true,选择12小时制则传入false 	|
-| deviceTimeSetting 	| DeviceTimeSetting 	| 默认为手机系统时间，可自定义时间，精确到秒 	|
+| 参数名                    | 类型                       | 备注                                                         |
+| ------------------------- | -------------------------- | ------------------------------------------------------------ |
+| bleWriteResponse          | IBleWriteResponse          | code 返回Code.REQUEST_SUCCESS表示向设备发送命令成功，但是发送命令成功不一定会有数据返回，返回成功只能说明设备接收到了命令，如果设备处理不了命令，则有可能没有数据返回，此接口用于开发人员查找问题 |
+| pwdDataListener           | IPwdDataListener           | 密码操作的数据返回监听，此处返回的数据包含:设备号，设备发布版本号，设备测试版本号，饮酒数据状态，翻腕亮屏状态，查找手机功能状态，佩戴检测功能状态 |
+| deviceFuctionDataListener | IDeviceFuctionDataListener | 设备包含的功能的返回监听，此处返回的数据包含: 各个设备功能状态[是否支持]：血压、饮酒、久坐、心率过高提醒、微信运动、摇-摇拍照、疲劳度、血氧 |
+| socialMsgDataListener     | ISocialMsgDataListener     | 电话、短信、社交软件消息的返回监听，此处返回的数据包含:是否支持接收社交软件的提醒，是否打开电话、短信、社交软件的提醒 |
+| customSettingDataListener | ICustomSettingDataListener | 个性化设置操作的监听                                         |
+| pwd                       | String                     | 密码长度为4，初使值为0000，传入密码前，请先确保是4位的数字   |
+| mModelIs24                | boolean                    | 时间制式，若是选择显示24小时制则传入true,选择12小时制则传入false |
+| deviceTimeSetting         | DeviceTimeSetting          | 默认为手机系统时间，可自定义时间，精确到秒                   |
 
 ###### 数据返回
 
@@ -3336,10 +3336,10 @@ var isSupport = (bigTranType == 2 && serverUICount > 0)
 设置来自服务器表盘UI的步骤大致分为以下几步:
 
 >第1步.判断是否支持表盘市场
-第2步.获取基本信息
-第3步.获取支持的服务器UI列表
-第4步.下载对应的UI文件
-第5步.设置UI
+>第2步.获取基本信息
+>第3步.获取支持的服务器UI列表
+>第4步.下载对应的UI文件
+>第5步.设置UI
 
 #### 类名
 
@@ -9595,3 +9595,195 @@ setAutoMeasureSettingData(bleWriteResponse, measureData, settingDataListener)
 VPOperateManager.getInstance().setAutoMeasureSettingData(bleWriteResponse, measureData, settingDataListener)
 ```
 
+
+
+
+
+## 图文推送功能
+
+前提：需设备支持图文推送功能，判断条件如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportTextImagePush()
+```
+
+注：以下所有接口都需在满足设备支持图文推送功能才能调用
+
+### 推送文字信息
+
+###### 前提
+
+需设备支持图文推送功能
+
+###### 接口
+
+```java
+/**
+* 推送文字信息
+*
+* @param msg      文字信息
+* @param listener 文字信息推送监听
+*/
+public void pushTextMsg(String msg, BleWriteResponse bleWriteResponse, ITextMsgPushListener listener) 
+```
+
+###### 参数解释
+
+| 参数名           | 类型                 | 描述             |
+| ---------------- | -------------------- | ---------------- |
+| msg              | String               | 需要发送文本信息 |
+| bleWriteResponse | BleWriteResponse     | 写入操作的监听   |
+| listener         | ITextMsgPushListener | 文字推送的监听   |
+
+###### 数据返回
+
+**ITextMsgPushListener** -- 文字推送功能回调
+
+```java
+/**
+ * 文本消息推送监听
+ */
+public interface ITextMsgPushListener extends IListener {
+
+    /**
+     * 文字信息推送成功
+     */
+    void onTextMsgPushSuccess();
+
+    /**
+     * 文字消息推送失败
+     */
+    void onTextMsgPushFailed();
+
+    /**
+     * 当前设备不支持该功能
+     */
+    void onFunctionNotSupport();
+}
+```
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().pushTextMsg(content, new BleWriteResponse() {
+    @Override
+    public void onResponse(int code) {
+        if(code!= Code.REQUEST_SUCCESS) {
+            tvPushInfo.setText("蓝牙数据发送失败");
+        }
+    }
+}, new ITextMsgPushListener() {
+    @Override
+    public void onTextMsgPushSuccess() {
+        tvPushInfo.setText("文本推送成功");
+    }
+
+    @Override
+    public void onTextMsgPushFailed() {
+        tvPushInfo.setText("文本推送失败");
+    }
+
+    @Override
+    public void onFunctionNotSupport() {
+        tvPushInfo.setText("不支持该功能");
+    }
+});
+```
+
+### 推送图片信息
+
+###### 前提
+
+需设备支持图文推送功能
+
+###### 接口
+
+```java
+/**
+* 推送图片信息
+*
+* @param imageFilePath 图片本地地址
+* @param listener      图片消息推送监听
+*/
+public void pushImageMsg(String imageFilePath, IImageMsgPushListener listener) 
+```
+
+###### 参数解释
+
+| 参数名        | 类型                  | 描述                 |
+| ------------- | --------------------- | -------------------- |
+| imageFilePath | String                | 需要发送图片本地路径 |
+| listener      | IImageMsgPushListener | 图片信息推送的监听   |
+
+###### 数据返回
+
+**IImageMsgPushListener** -- 文字推送功能回调
+
+```java
+public interface IImageMsgPushListener extends IListener {
+
+    void onImageMsgPushSuccess();
+
+    /**
+     * 
+     * @param currentBlock
+     * @param sumBlock
+     * @param progress
+     */
+    void onImageMsgPushProgress(int currentBlock, int sumBlock, int progress);
+
+    /**
+     * 图片推送错误
+     * @param errorCode 错误类型
+     */
+    void onImageMsgPushFailed(ErrorCode errorCode);
+
+    /**
+     * 错误码
+     */
+    enum ErrorCode {
+        IMAGE_PATH_ERROR("图片地址错误，不存在"),
+        IMAGE_SIZE_ERROR("图片尺寸异常"),
+        IMAGE_TOO_LARGE("图片内存太大了"),
+        TERMINATION("传输终止"),
+        LISTENER_IS_NULL("监听为空"),
+        NEED_READ_BASE_INFO("没有先执行读取UI信息"),
+        FILE_NOT_EXIST("文件不存在"),
+        LOW_BATTERY("电量过低"),
+        INTO_UPDATE_MODE_FAIL("进入UI模式失败"),
+        FILE_LENGTH_NOT_4_POWER("文件没有4字节对齐"),
+        CHECK_CRC_FAIL("crc校验失败"),
+        FUNCTION_NOT_SUPPORT("功能不支持"),
+        UNKNOWN("未知错误");
+
+        ErrorCode(String info){
+            this.info = info;
+        }
+
+        public String info;
+    }
+}
+```
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().pushImageMsg(pushImagePath, new IImageMsgPushListener() {
+    @Override
+    public void onImageMsgPushSuccess() {
+        tvPushInfo.setText("图片推送成功");
+    }
+
+    @Override
+    public void onImageMsgPushProgress(int currentBlock, int sumBlock, int progress) {
+        tvPushInfo.setText("图片推送进度：" + progress + "%");
+    }
+
+    @Override
+    public void onImageMsgPushFailed(ErrorCode errorCode) {
+        tvPushInfo.setText("图片推送错误：" + errorCode.info);
+    }
+});
+```
+
+### 
