@@ -17,6 +17,10 @@
 | 1.1.1   | 1. Synchronize personal information API to add weight parameter description;<br />2. Multi-level skin color setting (device support required). | 2024.11.30    |
 | 1.1.2   | 1.Read the comments related to recording the packet position required for deleting sports mode data. | 2024.12.12    |
 | 1.1.3   | 1.Add description for the automatic measurement read/set interface (0xB3); <br />2.Add relevant interfaces for reading manual measurement data (blood pressure) | 2025.06.10    |
+| 1.1.4   | Fixed an issue with the blood glucose function - blood glucose measurement - stop measurement interface. | 2025.06.16    |
+| 1.1.5   | Add Text&Image push function                                 | 2025.10.27    |
+| 1.1.6   | Add JH58 PPG Function                                        | 2025.10.31    |
+| 1.1.7   | Add Mini-checkup function                                    | 2025.11.04    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -9782,7 +9786,7 @@ enum class PPGTestMode(val value: Byte, val des: String) {
 }
 ```
 
-TimeData
+**TimeData**
 
 ```java
 public class TimeData {
@@ -9798,10 +9802,6 @@ public class TimeData {
 ......
 }
 ```
-
-
-
-###### 数据返回
 
 **IPPGRawDataReadListener** -- Listening for PPG raw data reading and reporting
 
@@ -9963,3 +9963,253 @@ public void startPPGRealTimeTransmission(BleWriteResponse bleWriteResponse, IPPG
 public void stopPPGRealTimeTransmission(BleWriteResponse bleWriteResponse)
 ```
 
+
+
+## Mini-Checkup Function
+
+Prerequisite: Device must support mini-checkup function. Judgment condition:
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportMiniCheckup()
+```
+
+Note: All the following interfaces can only be called if the device supports the mini-checkup function.
+
+### Start Mini-Checkup test
+
+###### Prerequisites
+
+Device must support  Mini-Checkup test.
+
+###### Interface
+
+```java
+/**
+     * <ul>
+     *     <li style="color:#1055d2">start mini-checkup test</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">开始微体检测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if response code equals Code.REQUEST_SUCCESS means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>The listener of mini-checkup</li>
+     *    <li>微体检测量监听</li>
+     * </ul>
+     */
+public void startMiniCheckup(BleWriteResponse bleWriteResponse, IMiniCheckupOptListener listener)
+```
+
+###### Parameter Explanation
+
+| Parameter Name   | Type                    | Description                    |
+| ---------------- | ----------------------- | ------------------------------ |
+| bleWriteResponse | BleWriteResponse        | Listener for write operations  |
+| listener         | IMiniCheckupOptListener | Listener for mini-checkup test |
+
+**IMiniCheckupOptListener** -- 微体检测量回调
+
+```kotlin
+/**
+ * 微体检相关操作监听 (Listener for Mini Checkup Operations)
+ * 用于监听微体检测量过程中的进度、成功、失败及停止等事件。
+ */
+interface IMiniCheckupOptListener {
+
+    /**
+     * 微体检测量的进度 (Mini Checkup measurement progress)
+     * 在测量过程中周期性回调，报告当前进度。
+     * @param progress 测量进度 (Measurement progress)，范围为 1-100。
+     */
+    fun onMiniCheckupTestProgress(progress: Int)
+
+    /**
+     * app请求停止微体检测量成功 (App request to stop Mini Checkup measurement successful)
+     * 当应用发起停止操作并被成功执行后回调。
+     */
+    fun onMiniCheckupStopSuccess()
+
+    /**
+     * 微体检测量失败 (Mini Checkup measurement failed)
+     * 当测量因故中断或未能获取有效结果时回调。
+     * @param errorCode 错误码 (Error code)，详见 EMiniCheckupTestErrorCode。
+     */
+    fun onMiniCheckupTestFailed(errorCode: EMiniCheckupTestErrorCode)
+
+    /**
+     * 微体检测量成功 (Mini Checkup measurement successful)
+     * 当测量流程成功完成并获取到有效结果时回调。
+     * @param testResultData 测量结果 (Measurement result)，包含所有生理指标数据。
+     */
+    fun onMiniCheckupSuccess(testResultData: MiniCheckupResultData)
+}
+```
+
+**EMiniCheckupTestErrorCode** -- The error code of mini-checkup
+
+```kotlin
+/**
+ * 微体检测量错误码(Mini Checkup Measurement Error Codes)
+ */
+enum class EMiniCheckupTestErrorCode {
+
+    /**
+     * 暂不支持该功能
+     * Function not support
+     */
+    FUNCTION_NOT_SUPPORT,
+
+    /**
+     * 测量结束但没有结果
+     * Measurement completed, but no result data obtained
+     */
+    TEST_COMPLETE_NO_RESULT,
+
+    /**
+     * 设备正在测量其他数据
+     * The device is currently measuring other data
+     */
+    DEVICE_BUSY,
+
+    /**
+     * 设备端低电
+     * Low power on the device side
+     */
+    LOW_POWER
+}
+```
+
+**MiniCheckupResultData** -- The result of mini-checkup test
+
+```java
+public class MiniCheckupResultData {
+
+    /**
+     * 心率 (Heart Rate)
+     * 单位：次/分钟 (bpm)
+     */
+    private int heartRate;
+
+    /**
+     * 血氧饱和度 (Blood Oxygen Saturation)
+     * 单位：%
+     */
+    private int bloodOxygen;
+
+    /**
+     * 压力指数 (Stress Index)
+     */
+    private int stress;
+
+    /**
+     * 情绪指数 (Emotional Index / Mood)
+     * 值域：-10 到 10，-10 表示极度低落/负面，10 表示极度高昂/正面。
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int emotion;
+
+    /**
+     * 疲劳度指数 (Fatigue Index)
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int fatigue;
+
+    /**
+     * 血糖 (Blood Glucose)
+     * 单位：mmol/L 
+     */
+    private float bloodGlucose;
+
+    /**
+     * 体温 (Body Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float bodyTemperature;
+
+    /**
+     * 血压 - 收缩压 (Blood Pressure - Systolic)
+     * 即高压，单位：毫米汞柱 (mmHg)
+     */
+    private int systolicBloodPressure;
+
+    /**
+     * 血压 - 舒张压 (Blood Pressure - Diastolic)
+     * 即低压，单位：毫米汞柱 (mmHg)
+     */
+    private int diastolicBloodPressure;
+
+    /**
+     * 心率变异性 (Heart Rate Variability, HRV)
+     * 用于评估自主神经系统活动的指标，单位/表示方式根据具体测量算法而定。
+     */
+    private int hrv;
+}
+```
+
+###### Example Code
+
+```java
+VPOperateManager.getInstance().startMiniCheckup(code -> {
+    if (code == Code.REQUEST_SUCCESS) {
+        appendMsg("【开始】微体检指令写入成功！");
+    } else {
+        appendMsg("【开始】微体检指令写入失败！");
+    }
+}, miniCheckupOptListener);
+```
+
+### Stop Mini-Checkup test
+
+###### Prerequisites
+
+Device must support  Mini-Checkup test.
+
+###### Interface
+
+```java
+/**
+     * <ul>
+     *     <li style="color:#1055d2">stop mini-checkup test</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">停止微体检测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if response code equals Code.REQUEST_SUCCESS means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>The listener of mini-checkup</li>
+     *    <li>微体检测量监听</li>
+     * </ul>
+     */
+public void stoptMiniCheckup(BleWriteResponse bleWriteResponse, IMiniCheckupOptListener listener)
+```
+
+###### Parameter Explanation
+
+| Parameter Name   | Type                    | Description                    |
+| ---------------- | ----------------------- | ------------------------------ |
+| bleWriteResponse | BleWriteResponse        | Listener for write operations  |
+| listener         | IMiniCheckupOptListener | Listener for mini-checkup test |
+
+###### Example Code
+
+```java
+VPOperateManager.getInstance().stopMiniCheckup(code -> {
+    if (code == Code.REQUEST_SUCCESS) {
+        appendMsg("【停止】微体检指令写入成功！");
+    } else {
+        appendMsg("【停止】微体检指令写入失败！");
+    }
+}, miniCheckupOptListener);
+```
+
+### 
