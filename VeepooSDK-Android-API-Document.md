@@ -9606,6 +9606,8 @@ VPOperateManager.getInstance().pushImageMsg(pushImagePath, new IImageMsgPushList
 });
 ```
 
+
+
 ## Customized Project JH58 PPG Test Function
 
 Prerequisites：This functionality is currently only available for the customized JH58 project; other projects can ignore it.
@@ -9633,9 +9635,9 @@ Prerequisites：This functionality is currently only available for the customize
 
 ###### Parameter Explanation
 
-| Parameter Name | Type                       | Description         |
-| -------------- | -------------------------- | ------------------- |
-| listener       | IPPGSwitchOperaterListener | PPG开关状态操作监听 |
+| Parameter Name | Type                       | Description                |
+| -------------- | -------------------------- | -------------------------- |
+| listener       | IPPGSwitchOperaterListener | PPG switch status listener |
 
 **IPPGSwitchOperaterListener**--PPG switch status monitoring
 
@@ -9725,7 +9727,7 @@ VPOperateManager.getInstance().setPPGSwitchStatus(ppgSwitchStatus, code -> tvPPG
 
 
 
-## Read PPG raw data
+### Read PPG raw data
 
 ###### Interface
 
@@ -9875,19 +9877,19 @@ private void readPPGRawData() {
 
 
 
-## PPG raw signal real-time transmission
+### PPG raw signal real-time transmission
 
-### Add PPG raw signal monitoring
+#### Add PPG raw signal monitoring
 
 ###### Interface
 
 ```java
- /**
+/**
      * 设置PPG高频实时传输监听
-     *
+     * Configure PPG high-frequency real-time transmission monitoring
      * @param listener
      */
-    public void addDevicePPGRealTimeTransferListener(IPPGRealTimeTransmissionListener listener)
+public void addDevicePPGRealTimeTransferListener(IPPGRealTimeTransmissionListener listener)
 ```
 
 ###### IPPGRealTimeTransmissionListener
@@ -9936,7 +9938,7 @@ interface IPPGRealTimeTransmissionListener {
 data class AccelerationData(val x: Int, val y: Int, val z: Int)
 ```
 
-## The app actively enabled PPG real-time transmission.
+#### The app actively enabled PPG real-time transmission.
 
 ###### Interface
 
@@ -9950,7 +9952,7 @@ data class AccelerationData(val x: Int, val y: Int, val z: Int)
 public void startPPGRealTimeTransmission(BleWriteResponse bleWriteResponse, IPPGRealTimeTransmissionListener transmissionListener)
 ```
 
-## The app actively stopped PPG real-time transmission.
+#### The app actively stopped PPG real-time transmission.
 
 ###### Interface
 
