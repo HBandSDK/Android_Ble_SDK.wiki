@@ -17,6 +17,10 @@
 | 1.1.1 | 1.同步个人信息api补充体重参数说明；<br />2.肤色多档位设置(需设备支持)。 | 2024.11.30 |
 | 1.1.2 | 1.读取运动模式数据删除需要记录包位置的相关注释               | 2024.12.12 |
 | 1.1.3 | 1.增加自动测量读取/设置接口(0xB3)说明;<br />2.增加读取手动测量数据(血压)相关接口 | 2025.06.10 |
+| 1.1.4 | 修正血糖功能-血糖测量-停止测量接口有误问题                   | 2025.06.16 |
+| 1.1.5 | 增加图文推送功能                                             | 2025.10.27 |
+| 1.1.6 | 增加JH58 PPG测量功能                                         | 2025.10.31 |
+| 1.1.7 | 增加微体检功能                                               | 2025.11.04 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -9787,13 +9791,16 @@ VPOperateManager.getInstance().pushImageMsg(pushImagePath, new IImageMsgPushList
 ```
 
 
+
+
+
 ## 定制项目 JH58 PPG测量功能
 
 前提：目前为定制项目 JH58项目的功能，其他项目可以忽略
 
-## PPG测量开关状态
+### PPG测量开关状态
 
-### 添加PPG测量开关状态监听
+#### 添加PPG测量开关状态监听
 
 ###### 接口
 
@@ -9845,7 +9852,7 @@ interface IPPGSwitchOperaterListener : IListener {
 }
 ```
 
-### 读取PPG测量状态开关
+#### 读取PPG测量状态开关
 
 读取结果将在addPPGTestSwitchStatusListener(IPPGSwitchOperaterListener listener) 监听中回调
 
@@ -9873,7 +9880,7 @@ interface IPPGSwitchOperaterListener : IListener {
 VPOperateManager.getInstance().readPPGSwitchStatus(code -> tvPPGOptInfo.setText("读取PPG测量开关状态指令发送" + (code == Code.REQUEST_SUCCESS ? "成功" : "失败")));
 ```
 
-### 设置PPG测量状态开关
+#### 设置PPG测量状态开关
 
 设置结果将在addPPGTestSwitchStatusListener(IPPGSwitchOperaterListener listener) 监听中回调
 
@@ -9909,7 +9916,7 @@ VPOperateManager.getInstance().setPPGSwitchStatus(ppgSwitchStatus, code -> tvPPG
 
 
 
-## 读取PPG原始数据
+### 读取PPG原始数据
 
 ###### 接口
 
@@ -10063,9 +10070,9 @@ private void readPPGRawData() {
 
 
 
-## PPG原始信号实时传输
+### PPG原始信号实时传输
 
-### 添加PPG原始信号监听
+#### 添加PPG原始信号监听
 
 ###### 接口
 
@@ -10124,7 +10131,7 @@ interface IPPGRealTimeTransmissionListener {
 data class AccelerationData(val x: Int, val y: Int, val z: Int)
 ```
 
-## App主动开启PPG实时传输
+### App主动开启PPG实时传输
 
 ###### 接口
 
@@ -10138,7 +10145,7 @@ data class AccelerationData(val x: Int, val y: Int, val z: Int)
 public void startPPGRealTimeTransmission(BleWriteResponse bleWriteResponse, IPPGRealTimeTransmissionListener transmissionListener)
 ```
 
-## App主动停止PPG实时传输
+### App主动停止PPG实时传输
 
 ###### 接口
 
@@ -10151,3 +10158,255 @@ public void startPPGRealTimeTransmission(BleWriteResponse bleWriteResponse, IPPG
 public void stopPPGRealTimeTransmission(BleWriteResponse bleWriteResponse)
 ```
 
+
+
+## 微体检功能
+
+前提：需设备支持微体检功能，判断条件如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportMiniCheckup()
+```
+
+注：以下所有接口都需在满足设备支持微体检功能才能调用
+
+### 开始微体检测量
+
+###### 前提
+
+需设备支持微体检功能
+
+###### 接口
+
+```java
+/**
+     * <ul>
+     *     <li style="color:#1055d2">start mini-checkup test</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">开始微体检测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if response code equals Code.REQUEST_SUCCESS means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>The listener of mini-checkup</li>
+     *    <li>微体检测量监听</li>
+     * </ul>
+     */
+public void startMiniCheckup(BleWriteResponse bleWriteResponse, IMiniCheckupOptListener listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                    | 描述             |
+| ---------------- | ----------------------- | ---------------- |
+| bleWriteResponse | BleWriteResponse        | 写入操作的监听   |
+| listener         | IMiniCheckupOptListener | 微体检测量的监听 |
+
+###### 数据返回
+
+**IMiniCheckupOptListener** -- 微体检测量回调
+
+```kotlin
+/**
+ * 微体检相关操作监听 (Listener for Mini Checkup Operations)
+ * 用于监听微体检测量过程中的进度、成功、失败及停止等事件。
+ */
+interface IMiniCheckupOptListener {
+
+    /**
+     * 微体检测量的进度 (Mini Checkup measurement progress)
+     * 在测量过程中周期性回调，报告当前进度。
+     * @param progress 测量进度 (Measurement progress)，范围为 1-100。
+     */
+    fun onMiniCheckupTestProgress(progress: Int)
+
+    /**
+     * app请求停止微体检测量成功 (App request to stop Mini Checkup measurement successful)
+     * 当应用发起停止操作并被成功执行后回调。
+     */
+    fun onMiniCheckupStopSuccess()
+
+    /**
+     * 微体检测量失败 (Mini Checkup measurement failed)
+     * 当测量因故中断或未能获取有效结果时回调。
+     * @param errorCode 错误码 (Error code)，详见 EMiniCheckupTestErrorCode。
+     */
+    fun onMiniCheckupTestFailed(errorCode: EMiniCheckupTestErrorCode)
+
+    /**
+     * 微体检测量成功 (Mini Checkup measurement successful)
+     * 当测量流程成功完成并获取到有效结果时回调。
+     * @param testResultData 测量结果 (Measurement result)，包含所有生理指标数据。
+     */
+    fun onMiniCheckupSuccess(testResultData: MiniCheckupResultData)
+}
+```
+
+**EMiniCheckupTestErrorCode** -- 微体检测量的错误码
+
+```kotlin
+/**
+ * 微体检测量错误码(Mini Checkup Measurement Error Codes)
+ */
+enum class EMiniCheckupTestErrorCode {
+
+    /**
+     * 暂不支持该功能
+     * Function not support
+     */
+    FUNCTION_NOT_SUPPORT,
+
+    /**
+     * 测量结束但没有结果
+     * Measurement completed, but no result data obtained
+     */
+    TEST_COMPLETE_NO_RESULT,
+
+    /**
+     * 设备正在测量其他数据
+     * The device is currently measuring other data
+     */
+    DEVICE_BUSY,
+
+    /**
+     * 设备端低电
+     * Low power on the device side
+     */
+    LOW_POWER
+}
+```
+
+**MiniCheckupResultData** -- 微体检测量结果
+
+```java
+public class MiniCheckupResultData {
+
+    /**
+     * 心率 (Heart Rate)
+     * 单位：次/分钟 (bpm)
+     */
+    private int heartRate;
+
+    /**
+     * 血氧饱和度 (Blood Oxygen Saturation)
+     * 单位：%
+     */
+    private int bloodOxygen;
+
+    /**
+     * 压力指数 (Stress Index)
+     */
+    private int stress;
+
+    /**
+     * 情绪指数 (Emotional Index / Mood)
+     * 值域：-10 到 10，-10 表示极度低落/负面，10 表示极度高昂/正面。
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int emotion;
+
+    /**
+     * 疲劳度指数 (Fatigue Index)
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int fatigue;
+
+    /**
+     * 血糖 (Blood Glucose)
+     * 单位：mmol/L 
+     */
+    private float bloodGlucose;
+
+    /**
+     * 体温 (Body Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float bodyTemperature;
+
+    /**
+     * 血压 - 收缩压 (Blood Pressure - Systolic)
+     * 即高压，单位：毫米汞柱 (mmHg)
+     */
+    private int systolicBloodPressure;
+
+    /**
+     * 血压 - 舒张压 (Blood Pressure - Diastolic)
+     * 即低压，单位：毫米汞柱 (mmHg)
+     */
+    private int diastolicBloodPressure;
+
+    /**
+     * 心率变异性 (Heart Rate Variability, HRV)
+     * 用于评估自主神经系统活动的指标，单位/表示方式根据具体测量算法而定。
+     */
+    private int hrv;
+}
+```
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().startMiniCheckup(code -> {
+    if (code == Code.REQUEST_SUCCESS) {
+        appendMsg("【开始】微体检指令写入成功！");
+    } else {
+        appendMsg("【开始】微体检指令写入失败！");
+    }
+}, miniCheckupOptListener);
+```
+
+### 停止微体检测量
+
+###### 前提
+
+需设备支持微体检功能
+
+###### 接口
+
+```java
+/**
+     * <ul>
+     *     <li style="color:#1055d2">stop mini-checkup test</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">停止微体检测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if response code equals Code.REQUEST_SUCCESS means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>The listener of mini-checkup</li>
+     *    <li>微体检测量监听</li>
+     * </ul>
+     */
+public void stoptMiniCheckup(BleWriteResponse bleWriteResponse, IMiniCheckupOptListener listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                    | 描述             |
+| ---------------- | ----------------------- | ---------------- |
+| bleWriteResponse | BleWriteResponse        | 写入操作的监听   |
+| listener         | IMiniCheckupOptListener | 微体检测量的监听 |
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().stopMiniCheckup(code -> {
+    if (code == Code.REQUEST_SUCCESS) {
+        appendMsg("【停止】微体检指令写入成功！");
+    } else {
+        appendMsg("【停止】微体检指令写入失败！");
+    }
+}, miniCheckupOptListener);
+```
+
+### 
