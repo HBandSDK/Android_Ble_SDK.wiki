@@ -21,6 +21,7 @@
 | 1.1.5   | Add Text&Image push function                                 | 2025.10.27    |
 | 1.1.6   | Add JH58 PPG Function                                        | 2025.10.31    |
 | 1.1.7   | Add Mini-checkup function                                    | 2025.11.04    |
+| 1.1.8   | A new device function reporting interface has been added, and the old onFunctionSupportDataChange method has been discarded. | 2025.11.19    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -254,15 +255,71 @@ fun onPwdDataChange(pwdData:PwdData);
 | SUPPORT_CLOSE  | function close     |
 | UNKONW         | unknow state       |
 
-**IDeviceFuctionDataListener** -- Device function status monitoring, monitoring once, may be called back twice, depending on the device
+**IDeviceFunctionDataListener** -- Device function status listener. Listening once may trigger the `onFunctionSupportDataChange` callback multiple times, with the last callback being the most significant, depending on the device. It is recommended to directly listen to the corresponding device function package reporting interface: First package device function package report: `onDeviceFunctionPackage1Report`; Second package device function package report (if the device supports the second package function, it will be reported; otherwise, this method will not be called): `onDeviceFunctionPackage2Report`; Third package device function package report (if the device supports the third package function, it will be reported; otherwise, this method will not be called): `onDeviceFunctionPackage3Report`; Fourth package device function package report (if the device supports the fourth package function, it will be reported; otherwise, this method will not be called): `onDeviceFunctionPackage4Report`; Fifth package device function package report (if the device supports the fifth package function, it will be reported; otherwise, this method will not be called): `onDeviceFunctionPackage5Report`.
 
-```kotlin
+```java
 /**
- * Returns device functional status
- *
- * @param functionSupport
+ * 设备功能状态上报监听
+ * Device function status report
  */
-fun onFunctionSupportDataChange(functionSupport:FunctionDeviceSupportData)
+public interface IDeviceFuctionDataListener extends IListener {
+    /**
+     * 设备功能的上报 (Device function data report)
+     *
+     * @param functionSupport 设备所支持的所有功能列表，因为设备功能比较多，该方法会一次性回调多次，以最后一次为准（非最后一次则有部分功能数据还未初始化）。
+     * The list of all functions supported by the device. Since there are many functions, this method
+     * may be called back multiple times; the last call should be considered final (non-final calls mean
+     * some function data has not yet been initialized).
+     *
+     * 建议直接监听{@link #onDeviceFunctionPackage1Report}
+     * It is recommended to directly listen to {@link #onDeviceFunctionPackage1Report}
+     * {@link #onDeviceFunctionPackage2Report}
+     * {@link #onDeviceFunctionPackage3Report}
+     * {@link #onDeviceFunctionPackage4Report}
+     * {@link #onDeviceFunctionPackage5Report}分别监听对应的功能包数据上报
+     * to monitor the reporting of the corresponding function package data separately.
+     */
+    @Deprecated
+    void onFunctionSupportDataChange(FunctionDeviceSupportData functionSupport);
+
+    /**
+     * 设备功能第一包上报 (Device function Package 1 report)
+     * @param functionPackage1 第一包的设备功能详情。 (Details of the device functions in the first package.)
+     */
+    void onDeviceFunctionPackage1Report(DeviceFunctionPackage1 functionPackage1);
+
+    /**
+     * 设备功能第二包上报 (Device function Package 2 report)
+     * @param functionPackage2 第二包的设备功能详情。（如果设备支持第二包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the second package. (If the device supports the second package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage2Report(DeviceFunctionPackage2 functionPackage2);
+
+    /**
+     * 设备功能第三包上报 (Device function Package 3 report)
+     * @param functionPackage3 第三包的设备功能详情。（如果设备支持第三包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the third package. (If the device supports the third package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage3Report(DeviceFunctionPackage3 functionPackage3);
+
+    /**
+     * 设备功能第四包上报 (Device function Package 4 report)
+     * @param functionPackage4 第四包的设备功能详情。（如果设备支持第四包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the fourth package. (If the device supports the fourth package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage4Report(DeviceFunctionPackage4 functionPackage4);
+
+    /**
+     * 设备功能第五包上报 (Device function Package 5 report)
+     * @param functionPackage5 第五包的设备功能详情。（如果设备支持第五包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the fifth package. (If the device supports the fifth package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage5Report(DeviceFunctionPackage5 functionPackage5);
+}
 ```
 
 **FunctionDeviceSupportData** --Each device function status [supported or not]
@@ -320,6 +377,114 @@ fun onFunctionSupportDataChange(functionSupport:FunctionDeviceSupportData)
 | temptureType          | Int             | Temperature type                                         |
 | cpuType               | Int             | cpu type                                                 |
 | ecgType               | Int             | ecg type                                                 |
+
+
+
+
+
+**DeviceFunctionPackage1** -- The first package of devices has the following functional status [Supported/Unsupported].
+
+| Parameter name         | Type            | Describe                                                 |
+| ---------------------- | --------------- | -------------------------------------------------------- |
+| bloodPressure          | EFunctionStatus | Blood pressure function status                           |
+| drinking               | EFunctionStatus | Drinking function status                                 |
+| sedentaryRemind        | EFunctionStatus | Sedentary function status                                |
+| heartRateWarning       | EFunctionStatus | Heart rate warning function status                       |
+| WeChatSport            | EFunctionStatus | WeChat sports function status                            |
+| camera                 | EFunctionStatus | Photo function status                                    |
+| fatigue                | EFunctionStatus | Fatigue function status                                  |
+| spoH                   | EFunctionStatus | Blood oxygen function status                             |
+| spo2HAdjustment        | EFunctionStatus | Blood oxygen calibration function status                 |
+| spoHBreathBreak        | EFunctionStatus | Blood oxygen apnea reminder function status              |
+| woman                  | EFunctionStatus | Female function status                                   |
+| alarm                  | EFunctionStatus | New alarm function status                                |
+| newCalcSport           | EFunctionStatus | New function for step calculation                        |
+| ambulatoryBPAdjustment | EFunctionStatus | Dynamic blood pressure adjustment function status        |
+| screenLight            | EFunctionStatus | Screen brightness adjustment function status             |
+| heartRateDetect        | EFunctionStatus | Heart rate detection function status, enabled by default |
+| nightTurnSetting       | EFunctionStatus | Turn wrist to light up screen setting function status    |
+| textAlarm              | EFunctionStatus | Text alarm function status                               |
+| screenLight            | EFunctionStatus | Screen brightness adjustment function status             |
+
+**DeviceFunctionPackage2** -- Second package device functionality status  [Supported/Unsupported].
+
+| Parameter name        | Type            | Describe                                   |
+| --------------------- | --------------- | ------------------------------------------ |
+| countDown             | EFunctionStatus | Countdown function status                  |
+| sportModelFunction    | EFunctionStatus | Sport mode function status                 |
+| hidFunction           | EFunctionStatus | HID function status                        |
+| screenStyleFunction   | EFunctionStatus | Screen style function                      |
+| breathFunction        | EFunctionStatus | Respiration rate function                  |
+| hrvFunction           | EFunctionStatus | HRV function status                        |
+| weatherFunction       | EFunctionStatus | Weather function status                    |
+| screenLightTime       | EFunctionStatus | Screen on time function status             |
+| precisionSleep        | EFunctionStatus | Precision sleep function status            |
+| ecgFunction           | EFunctionStatus | ECG function status                        |
+| multSportMode         | EFunctionStatus | Multi-sport function status                |
+| lowPower              | EFunctionStatus | Low power function status                  |
+| sleepTag              | Int             | Sleep flag                                 |
+| watchDataDayNumber    | Int             | Maximum number of days the watch can save  |
+| contactMsgLength      | Int             | Contact message length                     |
+| allMsgLength          | Int             | Maximum number of message reminder packets |
+| sportModelDay         | Int             | Maximum number of days in sports mode      |
+| screenStyle           | Int             | Screen style selection                     |
+| weatherStyle          | Int             | Weather type                               |
+| originProtocolVersion | Int             | Protocol version of original data          |
+| ecgType               | Int             | ECG type                                   |
+
+**DeviceFunctionPackage3** -- Third-party device functionality status [Supported/Unsupported].
+
+| Parameter name                | Type            | Describe                                        |
+| ----------------------------- | --------------- | ----------------------------------------------- |
+| bigDataTranType               | Int             | Bulk data transmission type                     |
+| watchUiServerCount            | Int             | Number of watch face markets                    |
+| watchUiCustomCount            | Int             | Number of custom watch faces                    |
+| temperatureFunction           | EFunctionStatus | Temperature function status                     |
+| temperatureType               | Int             | Temperature type                                |
+| cpuType                       | Int             | CPU type                                        |
+| stressFunction                | EFunctionStatus | Stress Function status                          |
+| stressType                    | Int             | Stress tye                                      |
+| contactFunction               | EFunctionStatus | Contact function status                         |
+| contactType                   | Int             | Contact type                                    |
+| musicStyle                    | Int             | Music type                                      |
+| screenStyleFunction           | EFunctionStatus | Screen Style function status                    |
+| findDeviceByPhoneFunction     | EFunctionStatus | Find Device By Phone Function status            |
+| agpsFunction                  | EFunctionStatus | AGPS  function status                           |
+| bloodGlucoseTag               | Int             | Blood Glucose type                              |
+| bloodGlucose                  | Int             | Blood Glucose function status                   |
+| bloodGlucoseAdjusting         | EFunctionStatus | Blood glucose calibration function status       |
+| bloodGlucoseMultipleAdjusting | EFunctionStatus | Blood glucose multiple function function status |
+| bloodGlucoseRiskAssessment    | EFunctionStatus | Blood glucose Risk Assessment  function status  |
+
+**DeviceFunctionPackage4** -- Fourth package device functional status[Supported/Unsupported].
+
+| Parameter name                  | Type            | Describe                                           |
+| ------------------------------- | --------------- | -------------------------------------------------- |
+| bloodComponent                  | EFunctionStatus | Blood Component Function Status                    |
+| bloodComponentSingleCalibration | EFunctionStatus | Blood Component Single Calibration Function Status |
+| bodyComponent                   | EFunctionStatus | Body Component Function Status                     |
+| worldClock                      | EFunctionStatus | World Clock Function Status                        |
+| autoMeasure                     | EFunctionStatus | Auto Measure Function Status                       |
+| temperatureAlarm                | EFunctionStatus | Temperature Alarm Function Status                  |
+| wallet                          | EFunctionStatus | Wallet Function Status                             |
+| postcard                        | EFunctionStatus | Postcard  Function Status                          |
+| gameSetting                     | EFunctionStatus | Game Setting Function Status                       |
+| aiQA                            | EFunctionStatus | AI Q&A Function Status                             |
+| aiDial                          | EFunctionStatus | AI Watch Face Function Status                      |
+| distanceCalorieGoal             | EFunctionStatus | Distance&Calorie goal setting  Function Status     |
+| videoDial                       | EFunctionStatus | Video Dial Function Status                         |
+| photoAlbum                      | EFunctionStatus | Photo Album Function Status                        |
+| miniCheckup                     | EFunctionStatus | Mini Check-up Function Status                      |
+
+**DeviceFunctionPackage5** -- Fifth package device functional status[Supported/Unsupported].
+
+| Parameter name | Type            | Describe                        |
+| -------------- | --------------- | ------------------------------- |
+| textImagePush  | EFunctionStatus | Text$Image push function status |
+
+
+
+
 
 **ISocialMsgDataListener** --Message notification switch callback monitoring Details return to view【[Message Notification](#Message Notification)】
 
