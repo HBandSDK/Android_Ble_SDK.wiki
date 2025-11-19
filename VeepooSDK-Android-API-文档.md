@@ -21,6 +21,7 @@
 | 1.1.5 | 增加图文推送功能                                             | 2025.10.27 |
 | 1.1.6 | 增加JH58 PPG测量功能                                         | 2025.10.31 |
 | 1.1.7 | 增加微体检功能                                               | 2025.11.04 |
+| 1.1.8 | 新增新的设备功能上报接口，舍弃旧版onFunctionSupportDataChange方法 | 2025.11.19 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -256,15 +257,71 @@ fun onPwdDataChange(pwdData:PwdData);
 | SUPPORT_CLOSE | 关闭   |
 | UNKONW        | 未知   |
 
-**IDeviceFuctionDataListener** -- 设备功能状态监听,监听一次,可能会被回调2次,依设备而定
+**IDeviceFuctionDataListener** -- 设备功能状态监听, 监听一次,onFunctionSupportDataChange可能会被回调多次, 且以最后一次为准，依设备而定，建议直接监听对应的设备功能包上报接口：第一包设备功能包上报onDeviceFunctionPackage1Report、第二包设备功能包上报（如果设备支持第二包功能则会上报，否则不会有该方法的回调）onDeviceFunctionPackage2Report、第三包设备功能包上报（如果设备支持第三包功能则会上报，否则不会有该方法的回调）onDeviceFunctionPackage3Report、第四包设备功能包上报（如果设备支持第四包功能则会上报，否则不会有该方法的回调）onDeviceFunctionPackage4Report、第五包设备功能包上报（如果设备支持第五包功能则会上报，否则不会有该方法的回调）onDeviceFunctionPackage5Report。
 
-```kotlin
+```java
 /**
- * 返回设备功能状态
- *
- * @param functionSupport
+ * 设备功能状态上报监听
+ * Device function status report
  */
-fun onFunctionSupportDataChange(functionSupport:FunctionDeviceSupportData)
+public interface IDeviceFuctionDataListener extends IListener {
+    /**
+     * 设备功能的上报 (Device function data report)
+     *
+     * @param functionSupport 设备所支持的所有功能列表，因为设备功能比较多，该方法会一次性回调多次，以最后一次为准（非最后一次则有部分功能数据还未初始化）。
+     * The list of all functions supported by the device. Since there are many functions, this method
+     * may be called back multiple times; the last call should be considered final (non-final calls mean
+     * some function data has not yet been initialized).
+     *
+     * 建议直接监听{@link #onDeviceFunctionPackage1Report}
+     * It is recommended to directly listen to {@link #onDeviceFunctionPackage1Report}
+     * {@link #onDeviceFunctionPackage2Report}
+     * {@link #onDeviceFunctionPackage3Report}
+     * {@link #onDeviceFunctionPackage4Report}
+     * {@link #onDeviceFunctionPackage5Report}分别监听对应的功能包数据上报
+     * to monitor the reporting of the corresponding function package data separately.
+     */
+    @Deprecated
+    void onFunctionSupportDataChange(FunctionDeviceSupportData functionSupport);
+
+    /**
+     * 设备功能第一包上报 (Device function Package 1 report)
+     * @param functionPackage1 第一包的设备功能详情。 (Details of the device functions in the first package.)
+     */
+    void onDeviceFunctionPackage1Report(DeviceFunctionPackage1 functionPackage1);
+
+    /**
+     * 设备功能第二包上报 (Device function Package 2 report)
+     * @param functionPackage2 第二包的设备功能详情。（如果设备支持第二包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the second package. (If the device supports the second package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage2Report(DeviceFunctionPackage2 functionPackage2);
+
+    /**
+     * 设备功能第三包上报 (Device function Package 3 report)
+     * @param functionPackage3 第三包的设备功能详情。（如果设备支持第三包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the third package. (If the device supports the third package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage3Report(DeviceFunctionPackage3 functionPackage3);
+
+    /**
+     * 设备功能第四包上报 (Device function Package 4 report)
+     * @param functionPackage4 第四包的设备功能详情。（如果设备支持第四包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the fourth package. (If the device supports the fourth package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage4Report(DeviceFunctionPackage4 functionPackage4);
+
+    /**
+     * 设备功能第五包上报 (Device function Package 5 report)
+     * @param functionPackage5 第五包的设备功能详情。（如果设备支持第五包功能则会上报，否则不会有该方法的回调）
+     * Details of the device functions in the fifth package. (If the device supports the fifth package
+     * of functions, this will be reported; otherwise, this method will not be called back.)
+     */
+    void onDeviceFunctionPackage5Report(DeviceFunctionPackage5 functionPackage5);
+}
 ```
 
 **FunctionDeviceSupportData** -- 各个设备功能状态[是否支持]
@@ -322,6 +379,110 @@ fun onFunctionSupportDataChange(functionSupport:FunctionDeviceSupportData)
 | temptureType          | Int             | 温度类型                 |
 | cpuType               | Int             | cpu类型                  |
 | ecgType               | Int             | ecg类型                  |
+
+
+
+**DeviceFunctionPackage1** -- 第一包设备功能状态[是否支持]
+
+| 变量                   | 类型            | 备注                     |
+| ---------------------- | --------------- | ------------------------ |
+| bloodPressure          | EFunctionStatus | 血压功能状态             |
+| drinking               | EFunctionStatus | 饮酒功能状态             |
+| sedentaryRemind        | EFunctionStatus | 久坐功能状态             |
+| heartRateWarning       | EFunctionStatus | 心率警告功能状态         |
+| WeChatSport            | EFunctionStatus | 微信运动功能状态         |
+| camera                 | EFunctionStatus | 拍照功能状态             |
+| fatigue                | EFunctionStatus | 疲劳度功能状态           |
+| spoH                   | EFunctionStatus | 血氧功能状态             |
+| spo2HAdjustment        | EFunctionStatus | 血氧校准功能状态         |
+| spoHBreathBreak        | EFunctionStatus | 血氧呼吸暂停提醒功能状态 |
+| woman                  | EFunctionStatus | 女性功能状态             |
+| alarm                  | EFunctionStatus | 新闹钟功能状态           |
+| newCalcSport           | EFunctionStatus | 计步计算使用新功能       |
+| ambulatoryBPAdjustment | EFunctionStatus | 动态血压调整功能状态     |
+| screenLight            | EFunctionStatus | 屏幕亮度调节功能状态     |
+| heartRateDetect        | EFunctionStatus | 心率检测功能状态，默认有 |
+| nightTurnSetting       | EFunctionStatus | 翻腕亮屏设置功能状态     |
+| textAlarm              | EFunctionStatus | 文字闹钟功能状态         |
+| screenLight            | EFunctionStatus | 屏幕亮度调节功能状态     |
+
+**DeviceFunctionPackage2** -- 第二包设备功能状态[是否支持]
+
+| 变量                  | 类型            | 备注               |
+| --------------------- | --------------- | ------------------ |
+| countDown             | EFunctionStatus | 倒计时功能状态     |
+| sportModelFunction    | EFunctionStatus | 运动模式功能状态   |
+| hidFunction           | EFunctionStatus | HID功能状态        |
+| screenStyleFunction   | EFunctionStatus | 屏幕样式功能       |
+| breathFunction        | EFunctionStatus | 呼吸率功能         |
+| hrvFunction           | EFunctionStatus | HRV功能状态        |
+| weatherFunction       | EFunctionStatus | 天气功能状态       |
+| screenLightTime       | EFunctionStatus | 亮屏时长功能状态   |
+| precisionSleep        | EFunctionStatus | 精准睡眠功能状态   |
+| ecgFunction           | EFunctionStatus | ECG功能状态        |
+| multSportMode         | EFunctionStatus | 多运动功能状态     |
+| lowPower              | EFunctionStatus | 低功耗功能状态     |
+| sleepTag              | Int             | 睡眠标志位         |
+| watchDataDayNumber    | Int             | 手表保存的最大天数 |
+| contactMsgLength      | Int             | 联系人消息长度     |
+| allMsgLength          | Int             | 消息提醒最大包数   |
+| sportModelDay         | Int             | 运动模式的最大天数 |
+| screenstyle           | Int             | 屏幕样式的选择     |
+| weatherStyle          | Int             | 天气的类型         |
+| originProtocolVersion | Int             | 原始数据的协议版本 |
+| ecgType               | Int             | ecg类型            |
+
+**DeviceFunctionPackage3** -- 第三包设备功能状态[是否支持]
+
+| 变量                          | 类型            | 备注             |
+| ----------------------------- | --------------- | ---------------- |
+| bigDataTranType               | Int             | 大块传输类型     |
+| watchUiServerCount            | Int             | 表盘市场的个数   |
+| watchUiCustomCount            | Int             | 自定义表盘的个数 |
+| temperatureFunction           | EFunctionStatus | 体温功能         |
+| temperatureType               | Int             | 体温类型         |
+| cpuType                       | Int             | CPU类型          |
+| stressFunction                | EFunctionStatus | 压力功能         |
+| stressType                    | Int             | 压力类型         |
+| contactFunction               | EFunctionStatus | 联系人功能       |
+| contactType                   | Int             | 联系人类型       |
+| musicStyle                    | Int             | 音乐类型         |
+| screenStyleFunction           | EFunctionStatus | 屏幕样式功能     |
+| findDeviceByPhoneFunction     | EFunctionStatus | 手机查找设备功能 |
+| agpsFunction                  | EFunctionStatus | 星历功能         |
+| bloodGlucoseTag               | Int             | 血糖标志位       |
+| bloodGlucose                  | Int             | 血糖功能         |
+| bloodGlucoseAdjusting         | EFunctionStatus | 血糖校准功能     |
+| bloodGlucoseMultipleAdjusting | EFunctionStatus | 血糖多校准功能   |
+| bloodGlucoseRiskAssessment    | EFunctionStatus | 血糖分析评估功能 |
+
+**DeviceFunctionPackage4** -- 第四包设备功能状态[是否支持]
+
+| 变量                            | 类型            | 备注                   |
+| ------------------------------- | --------------- | ---------------------- |
+| bloodComponent                  | EFunctionStatus | 血液成分功能           |
+| bloodComponentSingleCalibration | EFunctionStatus | 血液成分单次校准功能   |
+| bodyComponent                   | EFunctionStatus | 身体成分功能           |
+| worldClock                      | EFunctionStatus | 世界时钟功能           |
+| autoMeasure                     | EFunctionStatus | 自动测量功能           |
+| temperatureAlarm                | EFunctionStatus | 体温报警功能           |
+| wallet                          | EFunctionStatus | 钱包收款码功能         |
+| postcard                        | EFunctionStatus | 名片功能               |
+| gameSetting                     | EFunctionStatus | 游戏功能               |
+| aiQA                            | EFunctionStatus | ai问答功能             |
+| aiDial                          | EFunctionStatus | ai表盘功能             |
+| distanceCalorieGoal             | EFunctionStatus | 距离卡路里目标设置功能 |
+| videoDial                       | EFunctionStatus | 视频表盘功能           |
+| photoAlbum                      | EFunctionStatus | 相册功能               |
+| miniCheckup                     | EFunctionStatus | 微体检                 |
+
+**DeviceFunctionPackage5** -- 第五包设备功能状态[是否支持]
+
+| 变量          | 类型            | 备注         |
+| ------------- | --------------- | ------------ |
+| textImagePush | EFunctionStatus | 图文推送功能 |
+
+
 
 **ISocialMsgDataListener** --消息通知开关状的回调监听 具体返回查看【[消息通知](#消息通知)】
 
