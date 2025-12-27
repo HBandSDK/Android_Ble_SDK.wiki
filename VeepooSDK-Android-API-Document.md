@@ -22,6 +22,8 @@
 | 1.1.6   | Add JH58 PPG Function                                        | 2025.10.31    |
 | 1.1.7   | Add Mini-checkup function                                    | 2025.11.04    |
 | 1.1.8   | A new device function reporting interface has been added, and the old onFunctionSupportDataChange method has been discarded. | 2025.11.19    |
+| 1.1.9   | Added Start/Stop APIs for GSR Measurement (or New Interfaces for Starting and Stopping GSR Detection). | 2025.11.24    |
+| 1.2.0   | Added ZT163 project device always off screen function        | 2025.12.27    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -10379,4 +10381,367 @@ VPOperateManager.getInstance().stopMiniCheckup(code -> {
 }, miniCheckupOptListener);
 ```
 
-### 
+
+
+## GSR (Galvanic Skin Response) Function
+
+Prerequisite: The device must support GSR functionality. The check condition is as follows:
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportGSR()
+```
+
+Note: All the following interfaces must be called only if the device supports GSR functionality.
+
+### Start GSR Measurement
+
+###### Prerequisite
+
+The device must support GSR functionality.
+
+###### Interface
+
+```java
+***
+     * <ul>
+     *     <li style="color:#1055d2">Start GSR measurement</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">Start GSR Measurement</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>Write operation listener</li>
+     * </ul>
+     * @param detectListener
+     * <ul>
+     *     <li style="color:#1055d2">gsr measurement callback</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">GSR Measurement Listener</li>
+     * </ul>
+     */
+ public void startDetectGsr(BleWriteResponse bleWriteResponse, IGsrDetectListener detectListener)
+```
+
+###### Parameter Description
+
+| Parameter Name   | Type               | Description              |
+| ---------------- | ------------------ | ------------------------ |
+| bleWriteResponse | BleWriteResponse   | Write operation listener |
+| listener         | IGsrDetectListener | GSR measurement listener |
+
+###### Data Return
+
+**IGsrDetectListener** -- GSR Measurement Callback
+
+```kotlin
+interface IGsrDetectListener : IListener {
+
+    /**
+     * GSR measurement progress
+     * @param progress Progress percentage
+     */
+    fun onGsrDetectProgress(progress:Int)
+
+    /**
+     * GSR measurement success
+     * @param detectResult The measurement result data
+     */
+    fun onGsrDetectSuccess(detectResult: GsrDetectResult)
+
+    /**
+     * GSR measurement failed
+     * @param detectAck GSR Measurement (GSR/EDA) Response Code or Status
+     */
+    fun onGsrDetectFailed(detectAck: GsrDetectAck)
+
+    /**
+     * GSR measurement stopped
+     */
+    fun onGsrDetectStop()
+}
+```
+
+**GsrDetectAck** -- GSR Measurement Error Code
+
+```kotlin
+/**
+ * GSR Measurement (GSR/EDA) Response Code or Status.
+ *
+ * @property value The corresponding raw byte value (0x00 to 0x05).
+ * @property description Status description.
+ */
+enum class GsrDetectAck(val value: Int, val description: String) {
+    /** 0x00: Available. The App should proceed with the normal measurement process only in this state. */
+    AVAILABLE(0x00, "Available, proceed with normal measurement"),
+
+    /** 0x01: Device is measuring pressure. Mutually exclusive. The App should display a device busy prompt. */
+    BUSY_MEASURING_PRESSURE(0x01, "Device busy: Measuring pressure"),
+
+    /** 0x02: Device is in a low battery state. */
+    LOW_BATTERY(0x02, "Device in low battery state"),
+
+    /** 0x03: Device is measuring other data. The App should display a device busy prompt. */
+    BUSY_MEASURING_OTHER(0x03, "Device busy: Measuring other data"),
+
+    /** 0x04: Device wearing check failed. The App should display an error prompt. */
+    WEARING_CHECK_FAILED(0x04, "Wearing check failed"),
+
+    /** 0x05: Measurement failed. */
+    MEASURE_FAILED(0x05, "Measurement failed");
+}
+```
+
+**GsrDetectResult** -- GSR Measurement Result
+
+```kotlin
+/**
+ * GSR Detection Result Data Class.
+ */
+data class GsrDetectResult(
+    /** Emotion Level [-10, 10] */
+    var emotionLevel: Int = 0,
+
+    /** Skin Moisture [1, 99] */
+    var skinMoisture: Int = 0,
+
+    /** Depression Risk [0, 2] */
+    var depressionRisk: DepressionRisk = DepressionRisk.LOW,
+
+    /** SNS (Sympathetic Nervous System) Activation [1, 99] */
+    var snsActivation: Int = 0,
+
+    /**
+     * Cortisol Value.
+     * Valid Range [0, 500] ug/L.
+     * Note: The unit is ug/L for easy comparison with the valid range.
+     */
+    var cortisolValue: Int = 0
+)
+```
+
+###### Example Code
+
+```java
+VPOperateManager.getInstance().startDetectGsr(new IBleWriteResponse() {
+                @Override
+                public void onResponse(int code) {
+                    // Write command response
+                }
+            }, new IGsrDetectListener() {
+                @Override
+                public void onGsrDetectProgress(int progress) {
+                    Logger.t(TAG).e("onGsrDetectProgress --》 " + progress);
+                }
+
+                @Override
+                public void onGsrDetectSuccess(@NonNull GsrDetectResult detectResult) {
+                    Logger.t(TAG).e("onGsrDetectSuccess --》 " + detectResult.toString());
+                }
+
+                @Override
+                public void onGsrDetectFailed(@NonNull GsrDetectAck detectAck) {
+                    Logger.t(TAG).e("onGsrDetectFailed --》 " + detectAck.getDescription());
+                }
+
+                @Override
+                public void onGsrDetectStop() {
+                    Logger.t(TAG).e("onGsrDetectStop --》 -- ");
+                }
+            });
+```
+
+### Stop GSR Measurement
+
+###### Prerequisite
+
+The device must support GSR functionality.
+
+###### Interface
+
+```java
+    /***
+     * <ul>
+     *     <li style="color:#1055d2">Stop GSR measurement</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">Stop GSR measurement</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>Write operation listener</li>
+     * </ul>
+     */
+    public void stopDetectGsr(BleWriteResponse bleWriteResponse)
+```
+
+###### Parameter Description
+
+| Parameter Name   | Type             | Description              |
+| ---------------- | ---------------- | ------------------------ |
+| bleWriteResponse | BleWriteResponse | Write operation listener |
+
+###### Example Code
+
+```java
+ VPOperateManager.getInstance().stopDetectGsr(new IBleWriteResponse() {
+                @Override
+                public void onResponse(int code) {
+                    // Write command response
+                }
+            });
+```
+
+
+
+## ZT163 Project Device-Always-Off-Screen function
+
+Prerequisite: The device must be a ZT163 project device.
+
+Note: All the following interfaces will only work if the device is a ZT163 project device.
+
+### Set ZT163 Device-Always-Off-Screen statue
+
+###### Interface
+
+```java
+/**
+     * [Set ZT163 Project Device Always Off Screen]
+     * <p>
+     * 设置 ZT163 项目常灭屏功能。
+     *
+     * @param isOpen           Function switch. | 是否开启：true-开启，false-关闭。
+     * @param bleWriteResponse Write operation response. | 蓝牙指令写入回调。
+     * @param listener         Operation listener. | 常灭屏功能操作监听。
+     */
+public void setZT163DeviceAlwaysOffScreen(boolean isOpen, BleWriteResponse bleWriteResponse, IZT163DeviceAlwaysOffScreenOptListener listener)
+```
+
+###### Parameter Description
+
+| Parameter Name   | Type               | Description                                       |
+| ---------------- | ------------------ | ------------------------------------------------- |
+| isOpen           | boolean            | true:open the function，false: close the function |
+| bleWriteResponse | BleWriteResponse   | Write operation listener                          |
+| listener         | IGsrDetectListener | ZT163 Device-Always-Off-Screen operation callback |
+
+### Read ZT163 Device-Always-Off-Screen statue
+
+###### Interface
+
+```java
+/**
+     * [Read Always-Off-Screen Status] 读取 ZT163 设备常灭屏状态
+     *
+     * @param bleWriteResponse 写入操作回调 (Success if Code.REQUEST_SUCCESS)
+     * @param listener         状态监听器 (Handles data feedback)
+     */
+public void readZT163DeviceAlwaysOffScreen(BleWriteResponse bleWriteResponse, IZT163DeviceAlwaysOffScreenOptListener listener)
+```
+
+###### Parameter Description
+
+| Parameter Name   | Type               | Description                                       |
+| ---------------- | ------------------ | ------------------------------------------------- |
+| bleWriteResponse | BleWriteResponse   | Write operation listener                          |
+| listener         | IGsrDetectListener | ZT163 Device-Always-Off-Screen operation callback |
+
+**IZT163DeviceAlwaysOffScreenOptListener** -- ZT163 Device-Always-Off-Screen operation callback
+
+```kotlin
+/**
+ * Listener for ZT163 Device Always-Off-Screen operations.
+ * ZT163 项目设备常灭屏功能操作监听。
+ */
+interface IZT163DeviceAlwaysOffScreenOptListener : IListener {
+    /**
+     * Triggered when Always-Off-Screen setting is successful.
+     * 常灭屏设置成功。
+     * @param isOpen true: Enabled, false: Disabled.
+     */
+    fun onZT163DeviceAlwaysOffScreenSettingSuccess(isOpen: Boolean)
+
+    /**
+     * Triggered when Always-Off-Screen setting fails.
+     * 常灭屏设置失败。
+     */
+    fun onZT163DeviceAlwaysOffScreenSettingFailed()
+
+    /**
+     * Callback for Always-Off-Screen status reporting from device.
+     * 设备常灭屏状态主动上报。
+     * @param isOpen true: Enabled, false: Disabled.
+     */
+    fun onZT163DeviceAlwaysOffScreenReport(isOpen: Boolean)
+
+    /**
+     * Triggered when the current device does not support this feature.
+     * 当前设备不支持此功能。
+     */
+    fun onFunctionNotSupport()
+}
+```
+
+###### Example Code
+
+```java
+/**
+ * Activity for controlling ZT163 Device Always-Off-Screen feature.
+ * ZT163 设备常灭屏功能界面。
+ */
+public class ZT163DeviceAlwaysOffScreenActivity extends AppCompatActivity implements IZT163DeviceAlwaysOffScreenOptListener {
+
+    private TextView tvInfo;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_zt163_device_always_off_screen);
+        
+        tvInfo = findViewById(R.id.tvInfo);
+
+        // Enable Always-Off-Screen | 开启常灭屏
+        findViewById(R.id.btnOpen).setOnClickListener(v -> {
+            VPOperateManager.getInstance().setZT163DeviceAlwaysOffScreen(true, code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+
+        // Disable Always-Off-Screen | 关闭常灭屏
+        findViewById(R.id.btnClose).setOnClickListener(v -> {
+            VPOperateManager.getInstance().setZT163DeviceAlwaysOffScreen(false, code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+
+        // Read Current Status | 读取当前状态
+        findViewById(R.id.btnRead).setOnClickListener(v -> {
+            VPOperateManager.getInstance().readZT163DeviceAlwaysOffScreen(code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenSettingSuccess(boolean isOpen) {
+        String state = isOpen ? "ON/开启" : "OFF/关闭";
+        tvInfo.setText("Setting Success | 设置成功: " + state);
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenSettingFailed() {
+        tvInfo.setText("Setting Failed | 设置失败");
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenReport(boolean isOpen) {
+        String state = isOpen ? "ON/开启" : "OFF/关闭";
+        tvInfo.setText("Status Reported | 状态上报: " + state);
+    }
+
+    @Override
+    public void onFunctionNotSupport() {
+        tvInfo.setText("Function Not Supported | 当前设备不支持该功能");
+    }
+}
+```
