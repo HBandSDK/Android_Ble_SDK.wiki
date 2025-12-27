@@ -22,6 +22,8 @@
 | 1.1.6 | 增加JH58 PPG测量功能                                         | 2025.10.31 |
 | 1.1.7 | 增加微体检功能                                               | 2025.11.04 |
 | 1.1.8 | 新增新的设备功能上报接口，舍弃旧版onFunctionSupportDataChange方法 | 2025.11.19 |
+| 1.1.9 | 新增皮电测量开始/结束接口                                    | 2025.11.24 |
+| 1.2.0 | 新增ZT163设备常灭屏功能                                      | 2025.12.27 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -10570,4 +10572,368 @@ VPOperateManager.getInstance().stopMiniCheckup(code -> {
 }, miniCheckupOptListener);
 ```
 
-### 
+
+
+## 皮电功能
+
+前提：需设备支持皮电功能，判断条件如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportGSR()
+```
+
+注：以下所有接口都需在满足设备支持皮电功能才能调用
+
+### 开始皮电测量
+
+###### 前提
+
+需设备支持皮电功能
+
+###### 接口
+
+```java
+***
+     * <ul>
+     *     <li style="color:#1055d2">Start GSR measurement</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">开始皮电测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     * @param detectListener
+     * <ul>
+     *     <li style="color:#1055d2">gsr measurement callback</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">皮电测量</li>
+     * </ul>
+     */
+ public void startDetectGsr(BleWriteResponse bleWriteResponse, IGsrDetectListener detectListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型               | 描述           |
+| ---------------- | ------------------ | -------------- |
+| bleWriteResponse | BleWriteResponse   | 写入操作的监听 |
+| listener         | IGsrDetectListener | 皮电测量的监听 |
+
+###### 数据返回
+
+**IGsrDetectListener** -- 皮电测量回调
+
+```kotlin
+interface IGsrDetectListener : IListener {
+
+    /**
+     * 皮电测量进度
+     * @param progress 进度
+     */
+    fun onGsrDetectProgress(progress:Int)
+
+    /**
+     * 皮电测量进度
+     * @param progress 进度
+     */
+    fun onGsrDetectSuccess(detectResult: GsrDetectResult)
+
+    /**
+     * 皮电测量失败
+     * @param detectAck 皮电测量（GSR/EDA）的响应码或状态
+     */
+    fun onGsrDetectFailed(detectAck: GsrDetectAck)
+
+    /**
+     * 皮电停止测量
+     */
+    fun onGsrDetectStop()
+}
+```
+
+**GsrDetectAck** -- 皮电测量的错误码
+
+```kotlin
+/**
+ * 皮电测量（GSR/EDA）的响应码或状态。
+ *
+ * @property value 对应的原始字节值（0x00 到 0x05）。
+ * @property description 状态描述。
+ */
+enum class GsrDetectAck(val value: Int, val description: String) {
+    /** 0x00: 可用，App端仅在当前状态下走正常测量流程 */
+    AVAILABLE(0x00, "可用，走正常测量流程"),
+
+    /** 0x01: 设备正在测量压力，互斥，App端显示设备正忙 */
+    BUSY_MEASURING_PRESSURE(0x01, "设备正忙：测量压力"),
+
+    /** 0x02: 设备处于低电状态 */
+    LOW_BATTERY(0x02, "设备处于低电状态"),
+
+    /** 0x03: 设备正在测量其它数据，App端显示设备正忙 */
+    BUSY_MEASURING_OTHER(0x03, "设备正忙：测量其它数据"),
+
+    /** 0x04: 设备佩戴检测未通过，App端显示异常提示 */
+    WEARING_CHECK_FAILED(0x04, "佩戴检测未通过"),
+
+    /** 0x05: 测量失败 */
+    MEASURE_FAILED(0x05, "测量失败");
+}
+```
+
+**GsrDetectResult** -- 皮电测量结果
+
+```kotlin
+/**
+ * 皮电检测（GSR）结果数据类。
+ */
+data class GsrDetectResult(
+    /** 情绪水平 [-10, 10] */
+    var emotionLevel: Int = 0,
+
+    /** 皮肤含水量 [1, 99] */
+    var skinMoisture: Int = 0,
+
+    /** 抑郁症风险 [0, 2] */
+    var depressionRisk: DepressionRisk = DepressionRisk.LOW,
+
+    /** 交感神经活跃度 [1, 99] */
+    var snsActivation: Int = 0,
+
+    /**
+     * 皮质醇浓度 (Cortisol Value)。
+     * 有效范围 [0, 500] ug/L。
+     * 注意：单位为 ug/L，方便与有效范围进行比较。
+     */
+    var cortisolValue: Int = 0
+)
+```
+
+###### 示例代码
+
+```java
+VPOperateManager.getInstance().startDetectGsr(new IBleWriteResponse() {
+                @Override
+                public void onResponse(int code) {
+
+                }
+            }, new IGsrDetectListener() {
+                @Override
+                public void onGsrDetectProgress(int progress) {
+                    Logger.t(TAG).e("onGsrDetectProgress --》 " + progress);
+                }
+
+                @Override
+                public void onGsrDetectSuccess(@NonNull GsrDetectResult detectResult) {
+                    Logger.t(TAG).e("onGsrDetectSuccess --》 " + detectResult.toString());
+                }
+
+                @Override
+                public void onGsrDetectFailed(@NonNull GsrDetectAck detectAck) {
+                    Logger.t(TAG).e("onGsrDetectFailed --》 " + detectAck.getDescription());
+                }
+
+                @Override
+                public void onGsrDetectStop() {
+                    Logger.t(TAG).e("onGsrDetectStop --》 -- ");
+                }
+            });
+```
+
+### 停止皮电测量
+
+###### 前提
+
+需设备支持皮电功能
+
+###### 接口
+
+```java
+    /***
+     * <ul>
+     *     <li style="color:#1055d2">Start GSR measurement</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">结束皮电测量</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     */
+    public void stopDetectGsr(BleWriteResponse bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型             | 描述           |
+| ---------------- | ---------------- | -------------- |
+| bleWriteResponse | BleWriteResponse | 写入操作的监听 |
+
+###### 示例代码
+
+```java
+ VPOperateManager.getInstance().stopDetectGsr(new IBleWriteResponse() {
+                @Override
+                public void onResponse(int code) {
+
+                }
+            });
+```
+
+
+## ZT163项目设备常灭屏功能
+
+前提：需要该设备为ZT163项目设备：
+
+注：以下所有接口都需该设备为ZT163项目设备才能调用起效
+
+### 设置ZT163设备常灭屏状态
+
+###### 接口
+
+```java
+/**
+     * [Set ZT163 Project Device Always Off Screen]
+     * <p>
+     * 设置 ZT163 项目常灭屏功能。
+     *
+     * @param isOpen           Function switch. | 是否开启：true-开启，false-关闭。
+     * @param bleWriteResponse Write operation response. | 蓝牙指令写入回调。
+     * @param listener         Operation listener. | 常灭屏功能操作监听。
+     */
+public void setZT163DeviceAlwaysOffScreen(boolean isOpen, BleWriteResponse bleWriteResponse, IZT163DeviceAlwaysOffScreenOptListener listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型               | 描述                              |
+| ---------------- | ------------------ | --------------------------------- |
+| isOpen           | boolean            | true:开启常灭屏，false:关闭常灭屏 |
+| bleWriteResponse | BleWriteResponse   | 写入操作的监听                    |
+| listener         | IGsrDetectListener | ZT163设备常灭屏状态监听           |
+
+### 读取ZT163设备常灭屏状态
+
+###### 接口
+
+```java
+/**
+     * [Read Always-Off-Screen Status] 读取 ZT163 设备常灭屏状态
+     *
+     * @param bleWriteResponse 写入操作回调 (Success if Code.REQUEST_SUCCESS)
+     * @param listener         状态监听器 (Handles data feedback)
+     */
+public void readZT163DeviceAlwaysOffScreen(BleWriteResponse bleWriteResponse, IZT163DeviceAlwaysOffScreenOptListener listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型               | 描述                    |
+| ---------------- | ------------------ | ----------------------- |
+| bleWriteResponse | BleWriteResponse   | 写入操作的监听          |
+| listener         | IGsrDetectListener | ZT163设备常灭屏状态监听 |
+
+###### 数据返回
+
+**IZT163DeviceAlwaysOffScreenOptListener** -- ZT163设备常灭屏操作回调
+
+```kotlin
+/**
+ * Listener for ZT163 Device Always-Off-Screen operations.
+ * ZT163 项目设备常灭屏功能操作监听。
+ */
+interface IZT163DeviceAlwaysOffScreenOptListener : IListener {
+    /**
+     * Triggered when Always-Off-Screen setting is successful.
+     * 常灭屏设置成功。
+     * @param isOpen true: Enabled, false: Disabled.
+     */
+    fun onZT163DeviceAlwaysOffScreenSettingSuccess(isOpen: Boolean)
+
+    /**
+     * Triggered when Always-Off-Screen setting fails.
+     * 常灭屏设置失败。
+     */
+    fun onZT163DeviceAlwaysOffScreenSettingFailed()
+
+    /**
+     * Callback for Always-Off-Screen status reporting from device.
+     * 设备常灭屏状态主动上报。
+     * @param isOpen true: Enabled, false: Disabled.
+     */
+    fun onZT163DeviceAlwaysOffScreenReport(isOpen: Boolean)
+
+    /**
+     * Triggered when the current device does not support this feature.
+     * 当前设备不支持此功能。
+     */
+    fun onFunctionNotSupport()
+}
+```
+
+###### 示例代码
+
+```java
+/**
+ * Activity for controlling ZT163 Device Always-Off-Screen feature.
+ * ZT163 设备常灭屏功能界面。
+ */
+public class ZT163DeviceAlwaysOffScreenActivity extends AppCompatActivity implements IZT163DeviceAlwaysOffScreenOptListener {
+
+    private TextView tvInfo;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_zt163_device_always_off_screen);
+        
+        tvInfo = findViewById(R.id.tvInfo);
+
+        // Enable Always-Off-Screen | 开启常灭屏
+        findViewById(R.id.btnOpen).setOnClickListener(v -> {
+            VPOperateManager.getInstance().setZT163DeviceAlwaysOffScreen(true, code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+
+        // Disable Always-Off-Screen | 关闭常灭屏
+        findViewById(R.id.btnClose).setOnClickListener(v -> {
+            VPOperateManager.getInstance().setZT163DeviceAlwaysOffScreen(false, code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+
+        // Read Current Status | 读取当前状态
+        findViewById(R.id.btnRead).setOnClickListener(v -> {
+            VPOperateManager.getInstance().readZT163DeviceAlwaysOffScreen(code -> {
+                // Command sent callback | 指令发送回调
+            }, this);
+        });
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenSettingSuccess(boolean isOpen) {
+        String state = isOpen ? "ON/开启" : "OFF/关闭";
+        tvInfo.setText("Setting Success | 设置成功: " + state);
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenSettingFailed() {
+        tvInfo.setText("Setting Failed | 设置失败");
+    }
+
+    @Override
+    public void onZT163DeviceAlwaysOffScreenReport(boolean isOpen) {
+        String state = isOpen ? "ON/开启" : "OFF/关闭";
+        tvInfo.setText("Status Reported | 状态上报: " + state);
+    }
+
+    @Override
+    public void onFunctionNotSupport() {
+        tvInfo.setText("Function Not Supported | 当前设备不支持该功能");
+    }
+}
+```
