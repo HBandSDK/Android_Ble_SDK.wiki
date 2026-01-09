@@ -24,6 +24,7 @@
 | 1.1.8 | 新增新的设备功能上报接口，舍弃旧版onFunctionSupportDataChange方法 | 2025.11.19 |
 | 1.1.9 | 新增皮电测量开始/结束接口                                    | 2025.11.24 |
 | 1.2.0 | 新增ZT163设备常灭屏功能                                      | 2025.12.27 |
+| 1.2.1 | 微体检v2版本数据返回，新增健康提醒、4G功能相关接口           | 2026.01.09 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -9625,7 +9626,7 @@ VPOperateManager.getInstance().readDeviceManualData(bleWriteResponse, timeStampS
 VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportAutoMeasure
 ```
 
-注：以下所有接口都需在满足设备支持自动测量功能才能调用
+注：以下所有接口都需在满足设备支持自动测量功能才能调用，如果设置支持自动测量功能，则不支持个性化设置功能，相关检测是否支持及开关状态均由该接口判断。
 
 #### 读取自动测量设置
 
@@ -10380,7 +10381,7 @@ public void startMiniCheckup(BleWriteResponse bleWriteResponse, IMiniCheckupOptL
  */
 interface IMiniCheckupOptListener {
 
-    /**
+        /**
      * 微体检测量的进度 (Mini Checkup measurement progress)
      * 在测量过程中周期性回调，报告当前进度。
      * @param progress 测量进度 (Measurement progress)，范围为 1-100。
@@ -10396,16 +10397,23 @@ interface IMiniCheckupOptListener {
     /**
      * 微体检测量失败 (Mini Checkup measurement failed)
      * 当测量因故中断或未能获取有效结果时回调。
-     * @param errorCode 错误码 (Error code)，详见 EMiniCheckupTestErrorCode。
+     * @param errorCode 错误码 (EMiniCheckupTestErrorCode)，详见 {@link #com.veepoo.protocol.model.enums.EMiniCheckupTestErrorCode}。
      */
     fun onMiniCheckupTestFailed(errorCode: EMiniCheckupTestErrorCode)
 
     /**
-     * 微体检测量成功 (Mini Checkup measurement successful)
+     * 微体检测量成功 (Mini Checkup measurement successful)V1
      * 当测量流程成功完成并获取到有效结果时回调。
      * @param testResultData 测量结果 (Measurement result)，包含所有生理指标数据。
      */
     fun onMiniCheckupSuccess(testResultData: MiniCheckupResultData)
+
+    /**
+     * 微体检详情测量成功 (Mini Checkup measurement successful)V2
+     * 当测量流程成功完成并获取到有效结果时回调。
+     * @param miniCheckupDetailData 测量结果 (MiniCheckupDetailData)，包含所有生理指标数据。
+     */
+    fun onMiniCheckupDetailTestSuccess(miniCheckupDetailData: MiniCheckupDetailData)
 }
 ```
 
@@ -10511,6 +10519,308 @@ public class MiniCheckupResultData {
     private int hrv;
 }
 ```
+
+**MiniCheckupDetailData**--微体检测量结果-v2
+
+```java
+/**
+ * 微体检详情数据对象 (Mini Checkup Detail Data Object)
+ * 包含用户在微体检中获取的各项生理和心理健康指标
+ */
+public class MiniCheckupDetailData {
+
+    /**
+     * 基本的个人信息
+     */
+    private MiniCheckupBasePersonalInfo basePersonalInfo;
+
+    /**
+     * 心率 (Heart Rate)
+     * 单位：次/分钟 (bpm)
+     */
+    private int heartRate;
+
+    /**
+     * 血氧饱和度 (Blood Oxygen Saturation)
+     * 单位：%
+     */
+    private int bloodOxygen;
+
+    /**
+     * 压力指数 (Stress Index)
+     */
+    private int stress;
+
+    /**
+     * 情绪指数 (Emotional Index / Mood)
+     * 值域：-10 到 10，-10 表示极度低落/负面，10 表示极度高昂/正面。
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int emotion;
+
+    /**
+     * 疲劳度指数 (Fatigue Index)
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int fatigue;
+
+    /**
+     * 血糖类型：1表示显示值，2表示显示等级
+     * Blood glucose type: 1:show blood glucose value,2:show blood glucose risk level
+     */
+    private int bloodGlucoseType;
+
+    /**
+     * 血糖 (Blood Glucose)
+     * 单位：mmol/L 或 mg/dL (具体单位根据实际使用场景确定)
+     */
+    private float bloodGlucose;
+
+    /**
+     * 体温 (Body Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float bodyTemperature = -273.15f;
+
+    /**
+     * 原始温度 (Original Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float originalTemperature = -273.15f;
+
+    /**
+     * 气泵血压
+     * Air Pump Blood Pressure
+     */
+    private MiniCheckupBPAirPump bpAirPump;
+
+    /**
+     * 光电血压
+     * Photoelectric Blood Pressure
+     */
+    private MiniCheckupBPPhotoelectric bpPhotoelectric;
+
+    /**
+     * 心率变异性 (Heart Rate Variability, HRV) 1-210
+     * 用于评估自主神经系统活动的指标，单位/表示方式根据具体测量算法而定。
+     */
+    private int hrv;
+
+    /**
+     * 血液成分
+     * Blood Component
+     */
+    private MiniCheckupBloodComponent bloodComponent;
+
+    /**
+     * 身体成分
+     * Body Component
+     */
+    private MiniCheckupBodyComponent bodyComponent;
+
+    /**
+     * 皮电
+     * Skin Electricity
+     */
+    private MiniCheckupSkinElectricity skinElectricity;
+
+}
+
+public class MiniCheckupBasePersonalInfo {
+    /**
+     * 性别
+     * 性别 0代表 female， 1代表male
+     */
+    private int gender;
+
+    /**
+     * 年龄
+     */
+    private int age;
+
+    /**
+     * 身高， 单位cm
+     */
+    private int height;
+
+    /**
+     * 体重， 单位kg
+     */
+    private int weight;
+ }
+ 
+ /**
+ * 微体检-气泵血压
+ */
+public class MiniCheckupBPAirPump {
+    /**
+     * 血压 - 收缩压 (Blood Pressure - Systolic)
+     * 即高压，单位：毫米汞柱 (mmHg)
+     */
+    private int systolicBloodPressure;
+
+    /**
+     * 血压 - 舒张压 (Blood Pressure - Diastolic)
+     * 即低压，单位：毫米汞柱 (mmHg)
+     */
+    private int diastolicBloodPressure;
+}
+
+MiniCheckupBPPhotoelectric属性与MiniCheckupBPAirPump一致
+
+/**
+ * 微体检-血液成分
+ */
+public class MiniCheckupBloodComponent {
+    /**
+     * 尿酸
+     */
+    private float uricAcid;
+    /**
+     * 总胆固醇
+     */
+    private float tCHO;
+    /**
+     * 甘油三酸酯
+     */
+    private float tAG;
+    /**
+     * 高密度脂蛋白
+     */
+    private float hDL;
+    /**
+     * 低密度脂蛋白
+     */
+    private float lDL;
+    
+}
+public class MiniCheckupBodyComponent {
+    /**
+     * 性别
+     * 性别 0代表 female， 1代表male
+     */
+    private int gender;
+
+    /**
+     * 年龄
+     */
+    private int age;
+
+    /**
+     * 身高， 单位cm
+     */
+    private int height;
+
+    /**
+     * 体重， 单位kg
+     */
+    private int weight;
+
+    /**
+     * 有效范围【4.0，1114.0】，小端，保留一位小数，上报的值是10倍，下同
+     */
+    private float BMI;
+
+    /**
+     * 体脂率     | 2    | 有效范围【2.0，48.0】
+     */
+    private float bodyFatRate;
+
+    /**
+     * 脂肪量     | 2    | 有效范围【10.0，248.0】
+     */
+    private float fatRate;
+
+    /**
+     * 去脂体重   | 2    | 有效范围【1.0，132.0】
+     */
+    private float FFM;
+
+    /**
+     * 肌肉率     | 2    | 有效范围【39.0，90.0】
+     */
+    private float muscleRate;
+
+    /**
+     * 肌肉量     | 2    | 有效范围【9.0，248.0】
+     */
+    private float muscleMass;
+
+    /**
+     * 皮下脂肪   | 2    | 有效范围【1.0，47.0】
+     */
+    private float subcutaneousFat;
+
+    /**
+     * 体内水分   | 2    | 有效范围【28.0，79.0】
+     */
+    private float bodyWater;
+
+    /**
+     * 含水量     | 2    | 有效范围【7.0，217.0】
+     */
+    private float waterContent;
+
+    /**
+     * 骨骼肌率   | 2    | 有效范围【13.0，69.0】
+     */
+    private float skeletalMuscleRate;
+
+    /**
+     * 骨量       | 2    | 有效范围【2.3，4.8】
+     */
+    private float boneMass;
+
+    /**
+     * 蛋白质占比 | 2    | 有效范围【4.0，26.0】
+     */
+    private float proteinProportion;
+
+    /**
+     * 蛋白质量   | 2    | 有效范围【1.0，71.0】
+     */
+    private float proteinMass;
+
+    /**
+     * 基础代谢率 | 2    | 有效范围【25，14995】
+     */
+    private float basalMetabolicRate;
+}
+
+/**
+ * 微体检-皮电
+ */
+public class MiniCheckupSkinElectricity {
+    /**
+     * 情绪 [-10,10]
+     */
+    private int emotion;
+    /**
+     * 皮肤含水量 [1,99]
+     */
+    private int skinMoistureContent;
+    /**
+     * 抑郁症风险 [0,2],0:低风险，1:中风险，2:高风险
+     */
+    private int depressionRisk;
+    /**
+     * 交感神经活跃度 [1,99]
+     */
+    private int sympatheticActivity;
+    /**
+     * 皮质醇浓度,有效范围[0，500]ug/L,正常范围[0，230]ug/L
+     * 通用单位ug/dL或nmol/L，10ug/L = 1ug/dL，
+     * 1nmol/L = 0.36247ug/L， 1nmol/L = 0.036247 ug/dL
+     */
+    private int cortisolConcentration;
+}
+
+
+```
+
+
 
 ###### 示例代码
 
@@ -10937,3 +11247,285 @@ public class ZT163DeviceAlwaysOffScreenActivity extends AppCompatActivity implem
     }
 }
 ```
+
+
+
+## 健康辅助功能
+
+前提：需设备支持健康辅助功能，判断条件如下：
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportHealthAssessment
+```
+
+注：以下所有接口都需在满足设备支持健康辅助功能才能调用
+
+#### 读取健康辅助功能设置
+
+###### 前提
+
+需设备支持健康辅助功能
+
+###### 接口
+
+```
+readFunSwitchState(bleWriteResponse, funSwitchListener)
+```
+
+###### 参数解释
+
+| 参数名            | 类型               | 描述           |
+| ----------------- | ------------------ | -------------- |
+| bleWriteResponse  | BleWriteResponse   | 写入操作的监听 |
+| funSwitchListener | IFunSwitchListener | 功能开关监听   |
+
+###### 数据返回
+
+**IFunSwitchListener** -- 功能开关监听
+
+```java
+    /**
+     * 开关状态改变
+     *
+     * @param con    命令类型  1设置  2读取  3设备主动上报
+     * @param states 功能状态,其中Int代表功能类型，详见FunSwitchFlags，EFunctionStatus代表该功能状态，有相关的FunSwitchFlags返回则代表支持，没有代表不支持
+     */
+    void onFunSwitchStatusChanged(int con, Map<Integer, EFunctionStatus> states);
+```
+
+**FunSwitchFlags**--功能类型
+
+```java
+	// 血糖
+    public static final int BLOOD_GLUCOSE = 1;
+    // 血压
+    public static final int BLOOD_PRESSURE = 2;
+    //血氧
+    public static final int BLOOD_OXYGEN = 3;
+    //体温
+    public static final int BODY_TEMPERATURE = 4;
+    //HRV
+    public static final int HRV = 5;
+    //压力
+    public static final int STRESS = 6;
+    //梅托
+    public static final int MET = 7;
+    //血液成分
+    public static final int BLOOD_COMPONENT = 8;
+    //身体成分
+    public static final int BODY_COMPONENT = 9;
+    //微体检
+    public static final int MICRO_PHYSICAL_EXAMINATION = 10;
+    //情绪
+    public static final int EMOTION = 11;
+    //疲劳度
+    public static final int FATIGUE = 12;
+    //核辐射
+    public static final int NUCLEAR_RADIATION = 13;
+    //跌倒提醒
+    public static final int FALLING_REMINDER = 14;
+    //AI问答
+    public static final int FALLING_AI_CHAT = 15;
+    //AI表盘
+    public static final int FALLING_AI_DIAL = 16;
+    //皮电测试
+    public static final int SKIN_ELECTRIC_TEST = 17;
+```
+
+**EFunctionStatus**--功能状态
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().readFunSwitchState(bleWriteResponse, funSwitchListener)
+```
+
+
+
+#### 设置健康辅助功能开关
+
+###### 前提
+
+需设备支持健康辅助功能且读取时有相关的FunSwitchFlags返回
+
+###### 接口
+
+```
+setFunSwitchState(bleWriteResponse, funSwitchListener, funSwitch, status)
+```
+
+###### 参数解释
+
+| 参数名            | 类型               | 描述                         |
+| ----------------- | ------------------ | ---------------------------- |
+| bleWriteResponse  | BleWriteResponse   | 写入操作的监听               |
+| funSwitchListener | IFunSwitchListener | 功能监听                     |
+| funSwitch         | Int                | 功能类型，详见FunSwitchFlags |
+| status            | EFunctionStatus    | 功能状态，可设置开关         |
+
+###### 数据返回
+
+**IFunSwitchListener** -- 健康辅助功能回调，同读取返回一致
+
+**funSwitch** -- 功能类型，详见FunSwitchFlags
+
+**status** -- 功能状态，可设置开关
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().setFunSwitchState(bleWriteResponse, funSwitchListener, FunSwitchFlags.BLOOD_OXYGEN, EFunctionStatus.SUPPORT_OPEN)
+```
+
+
+
+## 4G功能
+
+前提：需设备支持4G功能，判断条件如下：
+
+```kotlin
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupport4G
+```
+
+注：以下所有接口都需在满足设备支持4G功能才能调用
+
+#### 读取4G设备配置信息
+
+###### 前提
+
+需设备支持4G功能
+
+###### 接口
+
+```
+read4gServerInfo(bleWriteResponse, configListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 描述           |
+| ---------------- | -------------------------- | -------------- |
+| bleWriteResponse | BleWriteResponse           | 写入操作的监听 |
+| configListener   | INetServer4gConfigListener | 4g功能监听     |
+
+###### 数据返回
+
+**INetServer4gConfigListener** -- 4G功能监听
+
+```kotlin
+	/*读取成功*/
+    fun onReadSuccess(info:NetworkSever4gConfigInfo)
+	/*设备绑定/设置成功*/
+    fun onSettingSuccess()
+	/*设备拒绝/设置失败*/
+    fun onSettingFailed()
+```
+
+**NetworkSever4gConfigInfo**--4G配置
+
+```kotlin
+class NetworkSever4gConfigInfo {
+
+//    ip地址
+    var ipAddress:String? = null
+
+//    端口
+    var port:Int? = null
+
+//    用户名，登录账号
+    var userName:String? = null
+
+//    密码，App 随机生成的密码，非登录账号密码
+    var password:String? = null
+
+//    APP或设备最后一次同步服务器的时间戳，秒级，
+    var syncTime:Long? = null
+
+//    4G开关
+    var switch4g:Boolean? = null
+
+//    数据上传开关:4G开关为关时，应无效
+    var switchUpload:Boolean? = null
+
+//    4G上报服务器的时间间隔，分钟级别
+    var reportInterval:Int? = null
+
+//     恢复时间戳,，秒级
+    var recoveryTime:Long? = null
+
+}
+```
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().read4gServerInfo(bleWriteResponse, configListener)
+```
+
+
+
+#### 设置4g设备功能配置
+
+###### 前提
+
+需设备支持4G功能
+
+注：不支持单个参数设置，如果仅设置某一项，需将读取回来的配置修改该项后再设置下去。
+
+###### 接口
+
+```
+set4gServerInfo(config, bleWriteResponse, configListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 描述           |
+| ---------------- | -------------------------- | -------------- |
+| configListener   | NetworkSever4gConfigInfo   | 4G配置         |
+| bleWriteResponse | BleWriteResponse           | 写入操作的监听 |
+| configListener   | INetServer4gConfigListener | 4G功能监听     |
+
+###### 数据返回
+
+**NetworkSever4gConfigInfo** -- 4G配置，同读取返回一致
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().set4gServerInfo(config, bleWriteResponse, configListener)
+```
+
+
+
+#### 清除4G设备账号信息
+
+用于清除设备上的账号信息
+
+###### 前提
+
+需设备支持4G功能
+
+###### 接口
+
+```
+clear4gAccountInfo(bleWriteResponse, configListener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 描述           |
+| ---------------- | -------------------------- | -------------- |
+| bleWriteResponse | BleWriteResponse           | 写入操作的监听 |
+| configListener   | INetServer4gConfigListener | 4G功能监听     |
+
+###### 数据返回
+
+**NetworkSever4gConfigInfo** -- 4G配置，同读取返回一致
+
+###### 示例代码
+
+```kotlin
+VPOperateManager.getInstance().clear4gAccountInfo(bleWriteResponse, configListener)
+```
+
