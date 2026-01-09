@@ -24,6 +24,7 @@
 | 1.1.8   | A new device function reporting interface has been added, and the old onFunctionSupportDataChange method has been discarded. | 2025.11.19    |
 | 1.1.9   | Added Start/Stop APIs for GSR Measurement (or New Interfaces for Starting and Stopping GSR Detection). | 2025.11.24    |
 | 1.2.0   | Added ZT163 project device always off screen function        | 2025.12.27    |
+| 1.2.1   | Micro-Physical-Exam V2 data response: added interfaces for Health Reminders and 4G functionality. | 2025.01.09    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -10321,6 +10322,306 @@ public class MiniCheckupResultData {
 }
 ```
 
+MiniCheckupDetailData**--微体检测量结果-v2
+
+```java
+/**
+ * 微体检详情数据对象 (Mini Checkup Detail Data Object)
+ * 包含用户在微体检中获取的各项生理和心理健康指标
+ */
+public class MiniCheckupDetailData {
+
+    /**
+     * 基本的个人信息
+     */
+    private MiniCheckupBasePersonalInfo basePersonalInfo;
+
+    /**
+     * 心率 (Heart Rate)
+     * 单位：次/分钟 (bpm)
+     */
+    private int heartRate;
+
+    /**
+     * 血氧饱和度 (Blood Oxygen Saturation)
+     * 单位：%
+     */
+    private int bloodOxygen;
+
+    /**
+     * 压力指数 (Stress Index)
+     */
+    private int stress;
+
+    /**
+     * 情绪指数 (Emotional Index / Mood)
+     * 值域：-10 到 10，-10 表示极度低落/负面，10 表示极度高昂/正面。
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int emotion;
+
+    /**
+     * 疲劳度指数 (Fatigue Index)
+     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
+     */
+    @Deprecated
+    private int fatigue;
+
+    /**
+     * 血糖类型：1表示显示值，2表示显示等级
+     * Blood glucose type: 1:show blood glucose value,2:show blood glucose risk level
+     */
+    private int bloodGlucoseType;
+
+    /**
+     * 血糖 (Blood Glucose)
+     * 单位：mmol/L 或 mg/dL (具体单位根据实际使用场景确定)
+     */
+    private float bloodGlucose;
+
+    /**
+     * 体温 (Body Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float bodyTemperature = -273.15f;
+
+    /**
+     * 原始温度 (Original Temperature)
+     * 单位：摄氏度 (°C)
+     */
+    private float originalTemperature = -273.15f;
+
+    /**
+     * 气泵血压
+     * Air Pump Blood Pressure
+     */
+    private MiniCheckupBPAirPump bpAirPump;
+
+    /**
+     * 光电血压
+     * Photoelectric Blood Pressure
+     */
+    private MiniCheckupBPPhotoelectric bpPhotoelectric;
+
+    /**
+     * 心率变异性 (Heart Rate Variability, HRV) 1-210
+     * 用于评估自主神经系统活动的指标，单位/表示方式根据具体测量算法而定。
+     */
+    private int hrv;
+
+    /**
+     * 血液成分
+     * Blood Component
+     */
+    private MiniCheckupBloodComponent bloodComponent;
+
+    /**
+     * 身体成分
+     * Body Component
+     */
+    private MiniCheckupBodyComponent bodyComponent;
+
+    /**
+     * 皮电
+     * Skin Electricity
+     */
+    private MiniCheckupSkinElectricity skinElectricity;
+
+}
+
+public class MiniCheckupBasePersonalInfo {
+    /**
+     * 性别
+     * 性别 0代表 female， 1代表male
+     */
+    private int gender;
+
+    /**
+     * 年龄
+     */
+    private int age;
+
+    /**
+     * 身高， 单位cm
+     */
+    private int height;
+
+    /**
+     * 体重， 单位kg
+     */
+    private int weight;
+ }
+ 
+ /**
+ * 微体检-气泵血压
+ */
+public class MiniCheckupBPAirPump {
+    /**
+     * 血压 - 收缩压 (Blood Pressure - Systolic)
+     * 即高压，单位：毫米汞柱 (mmHg)
+     */
+    private int systolicBloodPressure;
+
+    /**
+     * 血压 - 舒张压 (Blood Pressure - Diastolic)
+     * 即低压，单位：毫米汞柱 (mmHg)
+     */
+    private int diastolicBloodPressure;
+}
+
+MiniCheckupBPPhotoelectric属性与MiniCheckupBPAirPump一致
+
+/**
+ * 微体检-血液成分
+ */
+public class MiniCheckupBloodComponent {
+    /**
+     * 尿酸
+     */
+    private float uricAcid;
+    /**
+     * 总胆固醇
+     */
+    private float tCHO;
+    /**
+     * 甘油三酸酯
+     */
+    private float tAG;
+    /**
+     * 高密度脂蛋白
+     */
+    private float hDL;
+    /**
+     * 低密度脂蛋白
+     */
+    private float lDL;
+    
+}
+public class MiniCheckupBodyComponent {
+    /**
+     * 性别
+     * 性别 0代表 female， 1代表male
+     */
+    private int gender;
+
+    /**
+     * 年龄
+     */
+    private int age;
+
+    /**
+     * 身高， 单位cm
+     */
+    private int height;
+
+    /**
+     * 体重， 单位kg
+     */
+    private int weight;
+
+    /**
+     * 有效范围【4.0，1114.0】，小端，保留一位小数，上报的值是10倍，下同
+     */
+    private float BMI;
+
+    /**
+     * 体脂率     | 2    | 有效范围【2.0，48.0】
+     */
+    private float bodyFatRate;
+
+    /**
+     * 脂肪量     | 2    | 有效范围【10.0，248.0】
+     */
+    private float fatRate;
+
+    /**
+     * 去脂体重   | 2    | 有效范围【1.0，132.0】
+     */
+    private float FFM;
+
+    /**
+     * 肌肉率     | 2    | 有效范围【39.0，90.0】
+     */
+    private float muscleRate;
+
+    /**
+     * 肌肉量     | 2    | 有效范围【9.0，248.0】
+     */
+    private float muscleMass;
+
+    /**
+     * 皮下脂肪   | 2    | 有效范围【1.0，47.0】
+     */
+    private float subcutaneousFat;
+
+    /**
+     * 体内水分   | 2    | 有效范围【28.0，79.0】
+     */
+    private float bodyWater;
+
+    /**
+     * 含水量     | 2    | 有效范围【7.0，217.0】
+     */
+    private float waterContent;
+
+    /**
+     * 骨骼肌率   | 2    | 有效范围【13.0，69.0】
+     */
+    private float skeletalMuscleRate;
+
+    /**
+     * 骨量       | 2    | 有效范围【2.3，4.8】
+     */
+    private float boneMass;
+
+    /**
+     * 蛋白质占比 | 2    | 有效范围【4.0，26.0】
+     */
+    private float proteinProportion;
+
+    /**
+     * 蛋白质量   | 2    | 有效范围【1.0，71.0】
+     */
+    private float proteinMass;
+
+    /**
+     * 基础代谢率 | 2    | 有效范围【25，14995】
+     */
+    private float basalMetabolicRate;
+}
+
+/**
+ * 微体检-皮电
+ */
+public class MiniCheckupSkinElectricity {
+    /**
+     * 情绪 [-10,10]
+     */
+    private int emotion;
+    /**
+     * 皮肤含水量 [1,99]
+     */
+    private int skinMoistureContent;
+    /**
+     * 抑郁症风险 [0,2],0:低风险，1:中风险，2:高风险
+     */
+    private int depressionRisk;
+    /**
+     * 交感神经活跃度 [1,99]
+     */
+    private int sympatheticActivity;
+    /**
+     * 皮质醇浓度,有效范围[0，500]ug/L,正常范围[0，230]ug/L
+     * 通用单位ug/dL或nmol/L，10ug/L = 1ug/dL，
+     * 1nmol/L = 0.36247ug/L， 1nmol/L = 0.036247 ug/dL
+     */
+    private int cortisolConcentration;
+}
+
+
+```
+
 ###### Example Code
 
 ```java
@@ -10744,4 +11045,310 @@ public class ZT163DeviceAlwaysOffScreenActivity extends AppCompatActivity implem
         tvInfo.setText("Function Not Supported | 当前设备不支持该功能");
     }
 }
+```
+
+
+
+## Health Auxiliary Functions
+
+**Prerequisite:** The device must support health auxiliary functions. The judging condition is as follows:
+
+Kotlin
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportHealthAssessment
+```
+
+**Note:** All of the following interfaces can only be called if the device supports health auxiliary functions.
+
+#### Read Health Auxiliary Function Settings
+
+###### Prerequisite
+
+The device must support health auxiliary functions.
+
+###### Interface
+
+```
+readFunSwitchState(bleWriteResponse, funSwitchListener)
+```
+
+###### Parameter Explanation
+
+| **Parameter Name** | **Type**           | **Description**                  |
+| ------------------ | ------------------ | -------------------------------- |
+| bleWriteResponse   | BleWriteResponse   | Listener for the write operation |
+| funSwitchListener  | IFunSwitchListener | Listener for the function switch |
+
+###### Data Return
+
+**IFunSwitchListener** -- Function switch listener
+
+Java
+
+```java
+    /**
+     * Switch status changed
+     *
+     * @param con    Command type: 1 Set, 2 Read, 3 Device active report
+     * @param states Function states. Int represents the function type (see FunSwitchFlags for details), 
+     * EFunctionStatus represents the state of the function. 
+     * If a corresponding FunSwitchFlags is returned, it means it is supported; 
+     * otherwise, it is not supported.
+     */
+    void onFunSwitchStatusChanged(int con, Map<Integer, EFunctionStatus> states);
+```
+
+**FunSwitchFlags** -- Function Types
+
+Java
+
+```java
+    // Blood Glucose
+    public static final int BLOOD_GLUCOSE = 1;
+    // Blood Pressure
+    public static final int BLOOD_PRESSURE = 2;
+    // Blood Oxygen
+    public static final int BLOOD_OXYGEN = 3;
+    // Body Temperature
+    public static final int BODY_TEMPERATURE = 4;
+    // HRV
+    public static final int HRV = 5;
+    // Stress
+    public static final int STRESS = 6;
+    // MET
+    public static final int MET = 7;
+    // Blood Components
+    public static final int BLOOD_COMPONENT = 8;
+    // Body Composition
+    public static final int BODY_COMPONENT = 9;
+    // Micro Physical Examination
+    public static final int MICRO_PHYSICAL_EXAMINATION = 10;
+    // Emotion
+    public static final int EMOTION = 11;
+    // Fatigue
+    public static final int FATIGUE = 12;
+    // Nuclear Radiation
+    public static final int NUCLEAR_RADIATION = 13;
+    // Fall Reminder
+    public static final int FALLING_REMINDER = 14;
+    // AI Q&A
+    public static final int FALLING_AI_CHAT = 15;
+    // AI Watch Face
+    public static final int FALLING_AI_DIAL = 16;
+    // Electrodermal Activity (EDA) Test
+    public static final int SKIN_ELECTRIC_TEST = 17;
+```
+
+**EFunctionStatus** -- Function Status
+
+###### Sample Code
+
+Kotlin
+
+```
+VPOperateManager.getInstance().readFunSwitchState(bleWriteResponse, funSwitchListener)
+```
+
+------
+
+#### Set Health Auxiliary Function Switch
+
+###### Prerequisite
+
+The device must support health auxiliary functions, and the corresponding `FunSwitchFlags` must be returned during reading.
+
+###### Interface
+
+```
+setFunSwitchState(bleWriteResponse, funSwitchListener, funSwitch, status)
+```
+
+###### Parameter Explanation
+
+| **Parameter Name** | **Type**           | **Description**                               |
+| ------------------ | ------------------ | --------------------------------------------- |
+| bleWriteResponse   | BleWriteResponse   | Listener for the write operation              |
+| funSwitchListener  | IFunSwitchListener | Function listener                             |
+| funSwitch          | Int                | Function type, see FunSwitchFlags for details |
+| status             | EFunctionStatus    | Function status, used to set the switch       |
+
+###### Data Return
+
+**IFunSwitchListener** -- Health auxiliary function callback, identical to the read return.
+
+**funSwitch** -- Function type, see FunSwitchFlags for details.
+
+**status** -- Function status, used to set the switch.
+
+###### Sample Code
+
+Kotlin
+
+```
+VPOperateManager.getInstance().setFunSwitchState(bleWriteResponse, funSwitchListener, FunSwitchFlags.BLOOD_OXYGEN, EFunctionStatus.SUPPORT_OPEN)
+```
+
+------
+
+## 4G Functionality
+
+**Prerequisite:** The device must support 4G functionality. The judging condition is as follows:
+
+Kotlin
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupport4G
+```
+
+**Note:** All of the following interfaces can only be called if the device supports 4G functionality.
+
+#### Read 4G Device Configuration Information
+
+###### Prerequisite
+
+The device must support 4G functionality.
+
+###### Interface
+
+```kotlin
+read4gServerInfo(bleWriteResponse, configListener)
+```
+
+###### Parameter Explanation
+
+| **Parameter Name** | **Type**                   | **Description**                  |
+| ------------------ | -------------------------- | -------------------------------- |
+| bleWriteResponse   | BleWriteResponse           | Listener for the write operation |
+| configListener     | INetServer4gConfigListener | 4G functionality listener        |
+
+###### Data Return
+
+**INetServer4gConfigListener** -- 4G functionality listener
+
+Kotlin
+
+```kotlin
+    /* Read Success */
+    fun onReadSuccess(info: NetworkSever4gConfigInfo)
+    /* Device binding/Setting Success */
+    fun onSettingSuccess()
+    /* Device rejected/Setting Failed */
+    fun onSettingFailed()
+```
+
+**NetworkSever4gConfigInfo** -- 4G Configuration
+
+Kotlin
+
+```kotlin
+class NetworkSever4gConfigInfo {
+
+    // IP Address
+    var ipAddress: String? = null
+
+    // Port
+    var port: Int? = null
+
+    // Username, login account
+    var userName: String? = null
+
+    // Password, a random password generated by the App (not the login account password)
+    var password: String? = null
+
+    // Timestamp of the last synchronization between the APP/device and the server (in seconds)
+    var syncTime: Long? = null
+
+    // 4G Switch
+    var switch4g: Boolean? = null
+
+    // Data Upload Switch: Should be invalid when the 4G switch is OFF
+    var switchUpload: Boolean? = null
+
+    // Time interval for 4G reporting to the server (in minutes)
+    var reportInterval: Int? = null
+
+    // Recovery timestamp (in seconds)
+    var recoveryTime: Long? = null
+
+}
+```
+
+###### Sample Code
+
+Kotlin
+
+```
+VPOperateManager.getInstance().read4gServerInfo(bleWriteResponse, configListener)
+```
+
+------
+
+#### Set 4G Device Function Configuration
+
+###### Prerequisite
+
+The device must support 4G functionality.
+
+**Note:** Individual parameter setting is not supported. If you only need to set a specific item, you must modify that item within the configuration retrieved from the read operation and then set the entire configuration back.
+
+###### Interface
+
+```
+set4gServerInfo(config, bleWriteResponse, configListener)
+```
+
+###### Parameter Explanation
+
+| **Parameter Name** | **Type**                   | **Description**                  |
+| ------------------ | -------------------------- | -------------------------------- |
+| config             | NetworkSever4gConfigInfo   | 4G Configuration                 |
+| bleWriteResponse   | BleWriteResponse           | Listener for the write operation |
+| configListener     | INetServer4gConfigListener | 4G functionality listener        |
+
+###### Data Return
+
+**NetworkSever4gConfigInfo** -- 4G Configuration, identical to the read return.
+
+###### Sample Code
+
+Kotlin
+
+```
+VPOperateManager.getInstance().set4gServerInfo(config, bleWriteResponse, configListener)
+```
+
+------
+
+#### Clear 4G Device Account Information
+
+Used to clear account information on the device.
+
+###### Prerequisite
+
+The device must support 4G functionality.
+
+###### Interface
+
+```
+clear4gAccountInfo(bleWriteResponse, configListener)
+```
+
+###### Parameter Explanation
+
+| **Parameter Name** | **Type**                   | **Description**                  |
+| ------------------ | -------------------------- | -------------------------------- |
+| bleWriteResponse   | BleWriteResponse           | Listener for the write operation |
+| configListener     | INetServer4gConfigListener | 4G functionality listener        |
+
+###### Data Return
+
+**NetworkSever4gConfigInfo** -- 4G Configuration, identical to the read return.
+
+###### Sample Code
+
+Kotlin
+
+```kotlin
+VPOperateManager.getInstance().clear4gAccountInfo(bleWriteResponse, configListener)
 ```
