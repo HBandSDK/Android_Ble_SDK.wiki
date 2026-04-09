@@ -25,6 +25,7 @@
 | 1.1.9   | Added Start/Stop APIs for GSR Measurement (or New Interfaces for Starting and Stopping GSR Detection). | 2025.11.24    |
 | 1.2.0   | Added ZT163 project device always off screen function        | 2025.12.27    |
 | 1.2.1   | Micro-Physical-Exam V2 data response: added interfaces for Health Reminders and 4G functionality. | 2025.01.09    |
+| 1.2.2   | Added 12 data return documents for manual measurements, as well as a list of manual measurement types supported by the device. | 2025.04.08    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -7883,7 +7884,7 @@ WeatherStatusData: Weather status data
 
 Weather setting code example:
 
-```
+```java
 //CRC
 int crc = 0;
 //城市名称
@@ -9250,68 +9251,131 @@ enum class DeviceManualDataType(val bitPosition: Int) {
 **IDeviceManualDetectDataListener** - Manual measurement data callback
 
 ```kotlin
-/**
- * Blood pressure manual measurement data callback
- *
- * @param bloodPressureManualDataList Returns all manual blood pressure measurement data
- */
-fun onBloodPressureDataChange(bloodPressureManualDataList: List<BloodPressureManualData>)
+    /**
+     * Blood pressure manual measurement data callback
+     *
+     * @param bloodPressureManualDataList Return all blood pressure manual measurement data
+     */
+    fun onBloodPressureDataChange(bloodPressureManualDataList: List<BloodPressureManualData>)
 
-/**
- * Heart rate manual measurement data callback
- *
- * @param heartRateManualDataList Returns all manual heart rate measurement data
- */
-fun onHeartRateDataChange(heartRateManualDataList: List<HeartRateManualData>)
+    /**
+     * Heart rate manual measurement data callback
+     *
+     * @param heartRateManualDataList Return all heart rate manual measurement data
+     */
+    fun onHeartRateDataChange(heartRateManualDataList: List<HeartRateManualData>)
 
-// Other callback methods follow the same pattern...
-fun onBloodGlucoseDataChange(bloodGlucoseManualDataList: List<BloodGlucoseManualData>)
-fun onPressureManualDataChange(pressureManualDataList: List<PressureManualData>)
-fun onBloodOxygenDataChange(bloodOxygenManualDataList: List<BloodOxygenManualData>)
-fun onBodyTemperatureDataChange(bodyTemperatureManualDataList: List<BodyTemperatureManualData>)
-fun onMetoManualDataChange(metoManualDataList: List<MetoManualData>)
-fun onHrvManualDataChange(hrvManualDataList: List<HrvManualData>)
-fun onBloodComponentManualDataChange(bloodComponentManualDataList: List<BloodComponentManualData>)
-fun onMiniCheckupManualDataChange(miniCheckupManualDataList: List<MiniCheckupManualData>)
-fun onEmotionManualDataChange(emotionManualDataList: List<EmotionManualData>)
-fun onFatigueManualDataChange(fatigueManualDataList: List<FatigueManualData>)
-fun onSkinConductanceManualDataChange(skinConductanceManualDataList: List<SkinConductanceManualData>)
+    /**
+     * Blood glucose manual measurement data callback
+     *
+     * @param bloodGlucoseManualDataList Return all blood glucose manual measurement data
+     */
+    fun onBloodGlucoseDataChange(bloodGlucoseManualDataList: List<BloodGlucoseManualData>)
 
-/**
- * Returns read progress
- *
- * @param progress Progress value [0-1]
- */
-fun onReadProgress(progress: Float)
+    /**
+     * Pressure manual measurement data callback
+     *
+     * @param pressureManualDataList Return all pressure manual measurement data
+     */
+    fun onPressureManualDataChange(pressureManualDataList: List<PressureManualData>)
 
-/**
- * Read complete
- */
-fun onReadComplete()
+    /**
+     * Blood oxygen manual measurement data callback
+     *
+     * @param bloodOxygenManualDataList Return all blood oxygen manual measurement data
+     */
+    fun onBloodOxygenDataChange(bloodOxygenManualDataList: List<BloodOxygenManualData>)
 
-/**
- * Read failed
- */
-fun onReadFail()
+    /**
+     * Body temperature manual measurement data callback
+     *
+     * @param bodyTemperatureManualDataList Return all body temperature manual measurement data
+     */
+    fun onBodyTemperatureDataChange(bodyTemperatureManualDataList: List<BodyTemperatureManualData>)
+
+    /**
+     * METO manual measurement data callback
+     *
+     * @param metoManualDataList Return all METO manual measurement data
+     */
+    fun onMetoManualDataChange(metoManualDataList: List<MetoManualData>)
+
+    /**
+     * HRV manual measurement data callback
+     *
+     * @param hrvManualDataList Return all HRV manual measurement data
+     */
+    fun onHrvManualDataChange(hrvManualDataList: List<HrvManualData>)
+
+    /**
+     * Blood component manual measurement data callback
+     *
+     * @param bloodComponentManualDataList Return all blood component manual measurement data
+     */
+    fun onBloodComponentManualDataChange(bloodComponentManualDataList: List<BloodComponentManualData>)
+
+    /**
+     * Mini checkup manual measurement data callback
+     *
+     * @param miniCheckupManualDataList Return all mini checkup manual measurement data
+     */
+    fun onMiniCheckupManualDataChange(miniCheckupManualDataList: List<MiniCheckupManualData>)
+
+    /**
+     * Emotion manual measurement data callback
+     *
+     * @param emotionManualDataList Return all emotion manual measurement data
+     */
+    fun onEmotionManualDataChange(emotionManualDataList: List<EmotionManualData>)
+
+    /**
+     * Fatigue manual measurement data callback
+     *
+     * @param fatigueManualDataList Return all fatigue manual measurement data
+     */
+    fun onFatigueManualDataChange(fatigueManualDataList: List<FatigueManualData>)
+
+    /**
+     * Skin conductance manual measurement data callback
+     *
+     * @param skinConductanceManualDataList Return all skin conductance manual measurement data
+     */
+    fun onSkinConductanceManualDataChange(skinConductanceManualDataList: List<SkinConductanceManualData>)
+
+    /**
+     * Return the read progress
+     *
+     * @param progress Progress value, range [0-1]
+     */
+    fun onReadProgress(progress: Float)
+
+    /**
+     * Read completed
+     */
+    fun onReadComplete()
+
+    /**
+     * Read failed
+     */
+    fun onReadFail()
 ```
 
-**BloodPressureManualData** - Manual blood pressure measurement data
+**BloodPressureManualData**--Manually Measured Blood Pressure Data
 
 ```java
 /**
- * Measurement timestamp of this data
+ * Measurement timestamp of this data record
  */
 private int timeStamp;
 
 /**
- * Protocol type: 0x00: Pneumatic BP (details in pneumatic BP data structure)<br>
- * 0x01: Regular BP<br>
- * Note: When version == 1, only systolic and diastolic values are valid
+ * Corresponding protocol type, 0x00: Bladder blood pressure (see bladder blood pressure single data structure for details)<br>0x01: Normal blood pressure
+ * Note: When version == 1, only systolic (high blood pressure), diastolic (low blood pressure) are valid, other values are meaningless
  */
 private int version;
 
 /**
- * Measurement mode: 0: Optical, 1: Pneumatic
+ * Measurement mode, 0: Photoelectric, 1: Bladder
  */
 private int measurementMode;
 
@@ -9321,43 +9385,441 @@ private int measurementMode;
 private int heartRate;
 
 /**
- * Systolic pressure (high BP)
+ * Systolic blood pressure (high blood pressure)
  */
 private int systolic;
 
 /**
- * Diastolic pressure (low BP)
+ * Diastolic blood pressure (low blood pressure)
  */
 private int diastolic;
 
-// Other fields follow the same translation pattern...
+/**
+ * Test status
+ */
 private int testStatus;
+
+/**
+ * Result credibility
+ */
 private int resultCredibility;
-private int height;   // cm
-private int weight;   // kg
+
+/**
+ * Height (cm)
+ */
+private int height;
+
+/**
+ * Weight (kg)
+ */
+private int weight;
+
+/**
+ * Age
+ */
 private int age;
+
+/**
+ * Gender: true for male
+ */
 private boolean isMale;
-private int testTime;        // Maximum 60 seconds
+
+/**
+ * Actual measurement duration, max 60 seconds
+ */
+private int testTime;
+
+/**
+ * Measurement failure timeout count: Return test failure if minimum pressure is not reached after this count
+ */
 private int testFailTimeoutCount;
+
+/**
+ * Pump model
+ */
 private int pumpModel;
+
+/**
+ * AFE model
+ */
 private int afeModel;
+
+/**
+ * Acceleration model
+ */
 private int accelerationModel;
+
+/**
+ * MCU model
+ */
 private int mcuModel;
+
+/**
+ * Algorithm version
+ */
 private String algorithmVersion;
+
+/**
+ * Software version
+ */
 private String softwareVersion;
+
+/**
+ * Attitude
+ */
 private int[] attitudeArray;
+
+/**
+ * Exercise amount
+ */
 private int[] sportArray;
+
+/**
+ * Pressure ADC
+ */
 private int[] pressureAdcArray;
+
+/**
+ * PPG data ADC
+ */
 private int[] ppgAdcArray;
+
+/**
+ * Acceleration X-axis ADC
+ */
 private int[] accelerationXArray;
+
+/**
+ * Acceleration Y-axis ADC
+ */
 private int[] accelerationYArray;
+
+/**
+ * Acceleration Z-axis ADC
+ */
 private int[] accelerationZArray;
 ```
 
-**Others** - Other data types not currently supported. Response data structures not shown.
+**HeartRateManualData**--Manual Heart Rate Measurement Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types have different data structures.
+ */
+private int version;
+
+/**
+ * Pulse rate
+ */
+private int[] rate;
+```
+
+**HrvManualData**--Manually Measured HRV Data
+
+```java
+/**
+ * Measurement timestamp of this record
+ */
+private int timeStamp;
+
+/**
+ * Protocol type. Different protocol types correspond to different data structures.
+ */
+private int version;
+
+/**
+ * HRV values
+ */
+private int[] hrv;
+```
+
+**BloodComponentManualData**--Manual Measurement Data of Blood Components
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Uric acid value, keep 1 decimal place, unit: μmol/L, 1mg/dL = 59.5μmol/L
+ */
+private float uricAcid = 0f;
+
+/**
+ * Total cholesterol, keep 2 decimal places, unit: mmol/L
+ */
+private float tCHO = 0f;
+
+/**
+ * Triglyceride, keep 2 decimal places, unit: mmol/L
+ */
+private float tAG = 0f;
+
+/**
+ * High-density lipoprotein, keep 2 decimal places, unit: mmol/L
+ */
+private float hDL = 0f;
+
+/**
+ * Low-density lipoprotein, keep 2 decimal places, unit: mmol/L
+ */
+private float lDL = 0f;
+```
+
+**BloodGlucoseManualData**--Manually Measured Blood Glucose Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * 0x00: No blood glucose risk level<br>0x01: With blood glucose risk level
+ */
+private int version;
+
+/**
+ * Blood glucose value
+ */
+private float bloodGlucoseValue;
+
+/**
+ * Blood glucose risk level
+ */
+private EBloodGlucoseRiskLevel risk;
+```
+
+**BloodOxygenManualData**--Manual Blood Oxygen Measurement Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * 0x00: No blood glucose risk level<br>0x01: With blood glucose risk level
+ */
+private int version;
+
+/**
+ * Blood oxygen array
+ */
+private int[] oxygen;
+```
+
+**BodyTemperatureManualData**--Manually Measured Body Temperature Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * 0x00: Corresponding protocol type. Different protocol types have different data structures (default is 0x00 for later expansion)
+ */
+private int version;
+
+/**
+ * Skin temperature
+ */
+private float baseTemperature;
+
+/**
+ * Body temperature
+ */
+private float temperature;
+```
+
+**EmotionManualData**--Manually Measured Emotional Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Emotion, value range: [-10 ~ 10]
+ */
+private int emotion;
+
+```
+
+**FatigueManualData**--Manually Measured Fatigue Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Fatigue value (valid range: [0 - 99])
+ */
+private int fatigue;
+```
+
+**MiniCheckupManualData**--Micro-Checkup Manual Measurement Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Heart rate
+ */
+private int heart;
+
+/**
+ * Blood oxygen
+ */
+private int oxygen;
+
+/**
+ * Pressure
+ */
+private int pressure;
+
+/**
+ * Emotion (-10, 10)
+ */
+private int emotion;
+
+/**
+ * Fatigue
+ */
+private int fatigue;
+
+/**
+ * Blood glucose
+ */
+private float bloodGlucose;
+
+/**
+ * Blood glucose risk
+ */
+private int bloodGlucoseRisk;
+
+/**
+ * Body temperature
+ */
+private float temperature;
+
+/**
+ * Skin temperature
+ */
+private float baseTemperature;
+
+/**
+ * High blood pressure, range [60-300]
+ */
+private int highValue;
+
+/**
+ * Low blood pressure, range [20-200]
+ */
+private int lowValue;
+```
+
+**PressureManualData**--Manually Measured Pressure Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Pressure value (valid range: [0 - 100])
+ */
+private int pressure;
+```
+
+**SkinConductanceManualData**--Manual Electrodermal Measurement Data
+
+```java
+/**
+ * Measurement timestamp of this data record
+ */
+private int timeStamp;
+
+/**
+ * Corresponding protocol type. Different protocol types contain different data structures.
+ */
+private int version;
+
+/**
+ * Emotion level [-10,10]
+ */
+private int emotionLevel;
+
+/**
+ * Skin moisture [1,99]
+ */
+private int skinMoisture;
+
+/**
+ * Depression risk [0,2], 0: Low, 1: Medium, 2: High
+ */
+private int depressionRisk;
+
+/**
+ * Sympathetic nerve activity [1,99]
+ */
+private int snsActivation;
+
+/**
+ * Cortisol concentration, valid range [0,500] ug/L, normal range [0,230] ug/L.
+ * Common units: ug/dL or nmol/L.
+ * 10 ug/L = 1 ug/dL, 1 nmol/L = 0.36247 ug/L, 1 nmol/L = 0.036247 ug/dL
+ */
+private int cortisolValue;
+```
 
 ```
 VPOperateManager.getInstance().readDeviceManualData(bleWriteResponse, timeStampSecond, dataTypeList, dataListener)
+```
+
+#### Manual measurement types supported by the current device
+
+```java
+VPOperateManager.getInstance().supportManualDetectTypes
 ```
 
 
