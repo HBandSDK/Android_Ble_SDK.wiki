@@ -25,6 +25,7 @@
 | 1.1.9 | 新增皮电测量开始/结束接口                                    | 2025.11.24 |
 | 1.2.0 | 新增ZT163设备常灭屏功能                                      | 2025.12.27 |
 | 1.2.1 | 微体检v2版本数据返回，新增健康提醒、4G功能相关接口           | 2026.01.09 |
+| 1.2.2 | 新增手动测量的12个返回数据文档以及设备支持的手动测量类型列表 | 2026.04.08 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -9608,12 +9609,329 @@ enum class DeviceManualDataType(val bitPosition: Int) {
     private int[] accelerationZArray;
 ```
 
-**其他** --其他数据暂不支持，响应的数据结构暂不展示
+**HeartRateManualData**--心率手动测量数据
+
+```java
+	/**
+     * 本条数据的测量时间戳
+     */
+	private int timeStamp;
+
+	/**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+	private int version;
+
+
+	/**
+     * 脉率
+     */
+	private int[] rate;
+```
+
+**HrvManualData**--HRV手动测量数据
+
+```java
+	/**
+     * 本条数据的测量时间戳
+     */
+	private int timeStamp;
+
+	/**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+	private int version;
+
+	/**
+     * hrv数值
+     */
+	private int[] hrv;
+```
+
+**BloodComponentManualData**--血液成分手动测量数据
+
+```java
+	/**
+     * 本条数据的测量时间戳
+     */
+	private int timeStamp;
+
+	/**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+	private int version;
+
+
+	/**
+     * 尿酸值 保留小数点后1位，单位：umol/L, 1mg/dL = 59.5umol/L
+     */
+	private float uricAcid = 0f;
+
+	/**
+     * 总胆固醇 保留小数点后2位，单位：mmol/L
+     */
+	private float tCHO = 0f;
+
+	/**
+     * 甘油三酯 保留小数点后2位，单位：mmol/L
+     */
+	private float tAG = 0f;
+
+	/**
+     * 高密度脂蛋白 保留小数点后2位，单位：mmol/L
+     */
+	private float hDL = 0f;
+
+	/**
+     *低密度脂蛋白 保留小数点后2位，单位：mmol/L
+     */
+	private float lDL = 0f;
+```
+
+**BloodGlucoseManualData**--血糖手动测量数据
+
+```java
+	/**
+     * 本条数据的测量时间戳
+     */
+	private int timeStamp;
+
+	/**
+     * 0x00：无血糖风险等级<br>0x01：带有血糖风险等级
+     */
+	private int version;
+
+	/**
+     * 血糖数值
+     */
+	private float bloodGlucoseValue;
+
+	/**
+     * 血糖风险等级
+     */
+	private EBloodGlucoseRiskLevel risk;
+```
+
+**BloodOxygenManualData**--血氧手动测量数据
+
+```java
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 0x00：无血糖风险等级<br>0x01：带有血糖风险等级
+     */
+    private int version;
+
+    /**
+     * 血氧数组
+     */
+    private int[] oxygen;
+```
+
+**BodyTemperatureManualData**--体温手动测量数据
+
+```java
+
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 0x00：对应的协议类型，不同的协议类型，其包含的数据结构不一样（默认为0x00，方便后期拓展）
+     */
+    private int version;
+
+    /**
+     * 皮肤温度
+     */
+    private float baseTemperature;
+
+    /**
+     * 体温
+     */
+    private float temperature;
+```
+
+**EmotionManualData**--情绪手动测量数据
+
+```java
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+    private int version;
+
+    /**
+     * 情绪 数值范围：[-10~10]
+     */
+    private int emotion;
+
+```
+
+**FatigueManualData**--疲劳度手动测量数据
+
+```java
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+    private int version;
+
+    /**
+     * 疲劳度数值（有效范围[0-99]）
+     */
+    private int fatigue;
+```
+
+**MiniCheckupManualData**--微体检手动测量数据
+
+```java
+
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+    private int version;
+
+    /**
+     * 心率
+     */
+    private int heart;
+
+    /**
+     * 血压
+     */
+    private int oxygen;
+
+    /**
+     * 压力
+     */
+    private int pressure;
+
+    /**
+     * 情绪 (-10,10)
+     */
+    private int emotion;
+
+    /**
+     * 疲劳度
+     */
+    private int fatigue;
+
+    /**
+     * 血糖
+     */
+    private float bloodGlucose;
+
+    /**
+     * 血糖风险
+     */
+    private int bloodGlucoseRisk;
+    /**
+     * 体温
+     */
+    private float temperature;
+
+    /**
+     * 表皮温度
+     */
+    private float baseTemperature;
+
+    /**
+     * 高压值,范围[60-300]
+     */
+    private int highValue;
+    /**
+     * 低压值,范围[20-200]
+     */
+    private int lowValue;
+```
+
+**PressureManualData**--压力手动测量数据
+
+```java
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+    private int version;
+
+    /**
+     * 压力数值（有效范围[0-100]）
+     */
+    private int pressure;
+```
+
+**SkinConductanceManualData**--皮电手动测量数据
+
+```java
+
+    /**
+     * 本条数据的测量时间戳
+     */
+    private int timeStamp;
+
+    /**
+     * 对应的协议类型，不同的协议类型，其包含的数据结构不一样
+     */
+    private int version;
+
+    /**
+     * 情绪 [-10,10]
+     */
+    private int emotionLevel;
+
+    /**
+     * 皮肤含水量 [1,99]<
+     */
+    private int skinMoisture;
+
+    /**
+     * 抑郁症风险[0,2],0:低风险，1:中风险，2:高风险
+     */
+    private int depressionRisk;
+
+    /**
+     * 交感神经活跃度[1,99]<
+     */
+    private int snsActivation;
+
+    /**
+     * 皮质醇浓度,有效范围[0，500]ug/L,正常范围[0，230]ug/L，通用单位ug/dL或nmol/L，10ug/L = 1ug/dL，1nmol/L = 0.36247ug/L， 1nmol/L = 0.036247 ug/dL
+     */
+    private int cortisolValue;
+```
 
 ###### 示例代码
 
 ```kotlin
 VPOperateManager.getInstance().readDeviceManualData(bleWriteResponse, timeStampSecond, dataTypeList, dataListener)
+```
+
+#### 当前设备支持的手动测量类型
+
+```java
+VPOperateManager.getInstance().supportManualDetectTypes
 ```
 
 
