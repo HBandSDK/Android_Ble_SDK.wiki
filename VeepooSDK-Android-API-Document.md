@@ -26,6 +26,7 @@
 | 1.2.0   | Added ZT163 project device always off screen function        | 2025.12.27    |
 | 1.2.1   | Micro-Physical-Exam V2 data response: added interfaces for Health Reminders and 4G functionality. | 2025.01.09    |
 | 1.2.2   | Added 12 data return documents for manual measurements, as well as a list of manual measurement types supported by the device. | 2025.04.08    |
+| 1.2.3   | And connection confirmation function                         | 2025.04.16    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -195,6 +196,54 @@ fun connectState(code:Int, profile:BleGattProfile, isOadModel:boolean);
 fun notifyState(state:Int);
 ```
 
+#### Connection Confirmation Settings
+
+By default, the `deviceShowConfirm` parameter for device connections is set to `true`. When set to `true`, if the device supports connection confirmation, the user is required to manually tap to confirm the connection directly on the device. When this value is set to `false`, the connection will be established immediately, regardless of whether the device supports the connection confirmation feature.
+
+###### Interface
+
+```java
+    /**
+     * Whether the device requires connection confirmation
+     * @return whether to display connection confirmation on the device
+     */
+    public boolean isDeviceShowConfirm() {
+        return deviceShowConfirm;
+    }
+
+    /**
+     * Set whether the device needs to display a connection confirmation
+     * User manual connection: set to true, device displays connection confirmation
+     * Automatic reconnection: set to false, device connects directly without confirmation
+     * @param deviceShowConfirm whether to display connection confirmation on the device
+     */
+    public void setDeviceShowConfirm(boolean deviceShowConfirm) {
+        this.deviceShowConfirm = deviceShowConfirm;
+    }
+
+/**
+ * Get the connection confirmation timeout (default 12 seconds)
+ * @return connection confirmation timeout
+ */
+public int getConnectionConfirmTimeout() {
+    return connectionConfirmTimeout;
+}
+
+/**
+ * Set the connection confirmation timeout
+ * If the set value is less than or equal to 10, it will be forced to 10
+ * @param connectionConfirmTimeout connection confirmation timeout
+ */
+public void setConnectionConfirmTimeout(int connectionConfirmTimeout) {
+    if (connectionConfirmTimeout <= 10) {
+        connectionConfirmTimeout = 10;
+    }
+    this.connectionConfirmTimeout = connectionConfirmTimeout;
+}
+```
+
+
+
 #### Verify password operation
 
 ###### Interface
@@ -228,11 +277,24 @@ Note: **The first step after successful connection is to perform other Bluetooth
 **IPwdDataListener** -- Data return
 
 ```kotlin
-/**
-* Returns the data of password operation
-* @param pwdData Password operation data
-*/
-fun onPwdDataChange(pwdData:PwdData);
+  /**
+     * 密码操作数据发生变化时回调
+     * Callback when password operation data changes
+     *
+     * @param pwdData 密码操作相关数据
+     *                Password operation related data
+     */
+    void onPwdDataChange(PwdData pwdData);
+
+    /**
+     * 连接确认超时回调
+     * 设备在规定时间内未完成连接确认，用户需在此回调中手动断开蓝牙连接
+     *
+     * Callback for connection confirmation timeout
+     * The device does not complete connection confirmation within the specified time,
+     * the user needs to manually disconnect the Bluetooth connection in this callback
+     */
+    void onConnectionConfirmTimeout();
 ```
 
 **PwdData** -- Data for Password verfiy operations
