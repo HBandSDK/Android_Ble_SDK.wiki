@@ -26,6 +26,7 @@
 | 1.2.0 | 新增ZT163设备常灭屏功能                                      | 2025.12.27 |
 | 1.2.1 | 微体检v2版本数据返回，新增健康提醒、4G功能相关接口           | 2026.01.09 |
 | 1.2.2 | 新增手动测量的12个返回数据文档以及设备支持的手动测量类型列表 | 2026.04.08 |
+| 1.2.3 | 新增连接确认功能                                             | 2026.04.16 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -197,6 +198,65 @@ fun connectState(code:Int, profile:BleGattProfile, isOadModel:boolean);
 fun notifyState(state:Int);
 ```
 
+#### 连接确认设置
+
+默认设备连接 deviceShowConfirm确认为true, 当为true时如果设备支持连接确认时需要用户在设备上手动点击确认连接。当该值为false时 无论设备是否支持连接确认功能都会直接连接
+
+###### 接口
+
+```java
+    /**
+     * Whether the device requires connection confirmation
+     * 设备是否需要连接确认
+     * @return whether to display connection confirmation on the device
+     *         设备是否显示连接确认
+     */
+    public boolean isDeviceShowConfirm() {
+        return deviceShowConfirm;
+    }
+
+    /**
+     * Set whether the device needs to display a connection confirmation
+     * 设置设备是否需要显示连接确认
+     * User manual connection: set to true, device displays connection confirmation
+     * 用户手动连接：设置为 true，设备显示连接确认
+     * Automatic reconnection: set to false, device connects directly without confirmation
+     * 回连：设置为 false，设备直接连接，无需显示连接确认
+     * @param deviceShowConfirm whether to display connection confirmation on the device
+     *                          设备是否显示连接确认
+     */
+    public void setDeviceShowConfirm(boolean deviceShowConfirm) {
+        this.deviceShowConfirm = deviceShowConfirm;
+    }
+
+/**
+ * Get the connection confirmation timeout (default 12 seconds)
+ * 获取连接确认超时时间（默认12秒）
+ * @return connection confirmation timeout
+ *         连接确认超时时间
+ */
+public int getConnectionConfirmTimeout() {
+    return connectionConfirmTimeout;
+}
+
+/**
+ * Set the connection confirmation timeout
+ * 设置连接确认超时时间
+ * If the set value is less than or equal to 10, it will be forced to 10
+ * 若设置值小于等于10，将强制设置为10
+ * @param connectionConfirmTimeout connection confirmation timeout
+ *                                  连接确认超时时间
+ */
+public void setConnectionConfirmTimeout(int connectionConfirmTimeout) {
+    if (connectionConfirmTimeout <= 10) {
+        connectionConfirmTimeout = 10;
+    }
+    this.connectionConfirmTimeout = connectionConfirmTimeout;
+}
+```
+
+
+
 #### 验证密码操作
 
 ###### 接口
@@ -229,13 +289,28 @@ confirmDevicePwd(bleWriteResponse,pwdDataListener,deviceFuctionDataListener，so
 
 **IPwdDataListener** -- 密码操作的数据返回监听
 
-```kotlin
-/**
- * 返回密码操作的数据
- * @param pwdData 密码操作的数据
- */
-fun onPwdDataChange(pwdData:PwdData);
+```java
+  /**
+     * 密码操作数据发生变化时回调
+     * Callback when password operation data changes
+     *
+     * @param pwdData 密码操作相关数据
+     *                Password operation related data
+     */
+    void onPwdDataChange(PwdData pwdData);
+
+    /**
+     * 连接确认超时回调
+     * 设备在规定时间内未完成连接确认，用户需在此回调中手动断开蓝牙连接
+     *
+     * Callback for connection confirmation timeout
+     * The device does not complete connection confirmation within the specified time,
+     * the user needs to manually disconnect the Bluetooth connection in this callback
+     */
+    void onConnectionConfirmTimeout();
 ```
+
+
 
 **PwdData** -- 密码操作的数据
 
