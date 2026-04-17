@@ -8617,7 +8617,7 @@ VPOperateManager.getInstance().startNordicOtaUpgrade(firmwareFilePath, listener)
 
 ###### 返回数据
 
-OnMcuMgrOtaListener：杰理OTA升级监听
+OnMcuMgrOtaListener：Nordic OTA升级监听
 
 ```java
 /**
