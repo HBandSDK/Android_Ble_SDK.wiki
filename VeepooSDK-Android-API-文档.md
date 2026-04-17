@@ -27,6 +27,7 @@
 | 1.2.1 | 微体检v2版本数据返回，新增健康提醒、4G功能相关接口           | 2026.01.09 |
 | 1.2.2 | 新增手动测量的12个返回数据文档以及设备支持的手动测量类型列表 | 2026.04.08 |
 | 1.2.3 | 新增连接确认功能                                             | 2026.04.16 |
+| 1.2.4 | 新增Nordic OTA 固件升级功能                                  | 2026.04.17 |
 
 ## 通用接口类
 **VPOperateManager**（SDK主入口）  
@@ -8588,6 +8589,99 @@ private void startOTA() {
 ```
 
 
+
+#### Nordic平台设备OTA升级
+
+nordic OTA平台升级时因为nordic 升级内部也有可能会建立gatt连接，如果ota遇到异常现象可以尝试在设备连接断开后再调用noridc ota升级。
+
+###### 前提
+
+需设备为noridc设备。判断接口如下：
+
+```java
+VpSpGetUtil.getVpSpVariInstance(mContext).isNewNordicDevice()
+```
+
+###### 接口
+
+```
+VPOperateManager.getInstance().startNordicOtaUpgrade(firmwareFilePath, listener)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                | 描述                      |
+| ---------------- | ------------------- | ------------------------- |
+| firmwareFilePath | String              | 本地存放的OTA升级文件路径 |
+| listener         | OnMcuMgrOtaListener | Nordic设备OTA监听         |
+
+###### 返回数据
+
+OnMcuMgrOtaListener：杰理OTA升级监听
+
+```java
+/**
+ * MCU Manager OTA 升级监听器
+ * Listener for MCU Manager OTA upgrade events
+ */
+public interface OnMcuMgrOtaListener {
+
+    /**
+     * 升级开始
+     * Upgrade started
+     * @param controller 固件升级控制器
+     *                   Firmware upgrade controller
+     */
+    void onUpgradeStarted(FirmwareUpgradeController controller);
+
+    /**
+     * 升级状态改变
+     * Upgrade state changed
+     * @param prevState 上一个状态
+     *                  Previous state
+     * @param newState  新状态
+     *                  New state
+     */
+    void onStateChanged(FirmwareUpgradeManager.State prevState, FirmwareUpgradeManager.State newState);
+
+    /**
+     * 升级完成
+     * Upgrade completed successfully
+     */
+    void onUpgradeCompleted();
+
+    /**
+     * 升级失败
+     * Upgrade failed
+     * @param state 失败时所处的状态
+     *              State when failure occurred
+     * @param error 升级异常
+     *              Upgrade exception
+     */
+    void onUpgradeFailed(FirmwareUpgradeManager.State state, McuMgrException error);
+
+    /**
+     * 升级已取消
+     * Upgrade canceled
+     * @param state 取消时所处的状态
+     *              State when canceled
+     */
+    void onUpgradeCanceled(FirmwareUpgradeManager.State state);
+
+    /**
+     * 上传进度改变
+     * Upload progress changed
+     * @param bytesSent 已发送的字节数
+     *                  Bytes sent
+     * @param imageSize 固件总大小
+     *                  Total firmware image size
+     * @param timestamp 时间戳
+     *                  Timestamp
+     */
+    void onUploadProgressChanged(int bytesSent, int imageSize, long timestamp);
+
+}
+```
 
 
 
