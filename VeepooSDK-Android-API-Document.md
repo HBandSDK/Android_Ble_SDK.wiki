@@ -27,6 +27,7 @@
 | 1.2.1   | Micro-Physical-Exam V2 data response: added interfaces for Health Reminders and 4G functionality. | 2025.01.09    |
 | 1.2.2   | Added 12 data return documents for manual measurements, as well as a list of manual measurement types supported by the device. | 2025.04.08    |
 | 1.2.3   | And connection confirmation function                         | 2025.04.16    |
+| 1.2.4   | And Nordic OTA Upgrade Function                              | 2025.04.17    |
 
 ## Public interface class
 **VPOperateManager**（SDK main entry）  
@@ -8494,6 +8495,99 @@ private void startOTA() {
             }
         });
     }
+```
+
+#### OTA Upgrades for Nordic Platform Devices
+
+During a Nordic OTA platform upgrade, an internal GATT connection may be established as part of the Nordic update process. If you encounter any anomalies during the OTA, you may try invoking the Nordic OTA upgrade only after the device connection has been disconnected.
+
+###### Premise
+
+The required device must be a Nordic device. The interface for this check is as follows：
+
+```java
+VpSpGetUtil.getVpSpVariInstance(mContext).isNewNordicDevice()
+```
+
+###### Interface
+
+```
+VPOperateManager.getInstance().startNordicOtaUpgrade(firmwareFilePath, listener)
+```
+
+###### Parameter Explanation
+
+| Parameter name   | Type                | Description                          |
+| ---------------- | ------------------- | ------------------------------------ |
+| firmwareFilePath | String              | Locally stored OTA upgrade file path |
+| listener         | OnMcuMgrOtaListener | Nordic Device OTA listener           |
+
+###### Return data
+
+OnMcuMgrOtaListener：Nordic OTA upgrade listener
+
+```java
+/**
+ * MCU Manager OTA 升级监听器
+ * Listener for MCU Manager OTA upgrade events
+ */
+public interface OnMcuMgrOtaListener {
+
+    /**
+     * 升级开始
+     * Upgrade started
+     * @param controller 固件升级控制器
+     *                   Firmware upgrade controller
+     */
+    void onUpgradeStarted(FirmwareUpgradeController controller);
+
+    /**
+     * 升级状态改变
+     * Upgrade state changed
+     * @param prevState 上一个状态
+     *                  Previous state
+     * @param newState  新状态
+     *                  New state
+     */
+    void onStateChanged(FirmwareUpgradeManager.State prevState, FirmwareUpgradeManager.State newState);
+
+    /**
+     * 升级完成
+     * Upgrade completed successfully
+     */
+    void onUpgradeCompleted();
+
+    /**
+     * 升级失败
+     * Upgrade failed
+     * @param state 失败时所处的状态
+     *              State when failure occurred
+     * @param error 升级异常
+     *              Upgrade exception
+     */
+    void onUpgradeFailed(FirmwareUpgradeManager.State state, McuMgrException error);
+
+    /**
+     * 升级已取消
+     * Upgrade canceled
+     * @param state 取消时所处的状态
+     *              State when canceled
+     */
+    void onUpgradeCanceled(FirmwareUpgradeManager.State state);
+
+    /**
+     * 上传进度改变
+     * Upload progress changed
+     * @param bytesSent 已发送的字节数
+     *                  Bytes sent
+     * @param imageSize 固件总大小
+     *                  Total firmware image size
+     * @param timestamp 时间戳
+     *                  Timestamp
+     */
+    void onUploadProgressChanged(int bytesSent, int imageSize, long timestamp);
+
+}
 ```
 
 
