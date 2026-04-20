@@ -8599,6 +8599,8 @@ nordic OTA平台升级时因为nordic 升级内部也有可能会建立gatt连�
 ```groovy
 implementation 'no.nordicsemi.android:mcumgr-core:2.7.4'
 implementation 'no.nordicsemi.android:mcumgr-ble:2.7.4'
+implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+implementation 'no.nordicsemi.android.support.v18:scanner:1.4.2'
 ```
 
 ###### 前提
