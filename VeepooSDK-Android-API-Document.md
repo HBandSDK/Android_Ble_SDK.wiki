@@ -8501,6 +8501,15 @@ private void startOTA() {
 
 During a Nordic OTA platform upgrade, an internal GATT connection may be established as part of the Nordic update process. If you encounter any anomalies during the OTA, you may try invoking the Nordic OTA upgrade only after the device connection has been disconnected.
 
+###### Add Dependencies
+
+```groovy
+implementation 'no.nordicsemi.android:mcumgr-core:2.7.4'
+implementation 'no.nordicsemi.android:mcumgr-ble:2.7.4'
+```
+
+
+
 ###### Premise
 
 The required device must be a Nordic device. The interface for this check is as follows：
