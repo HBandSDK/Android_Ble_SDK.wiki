@@ -8594,6 +8594,13 @@ private void startOTA() {
 
 nordic OTA平台升级时因为nordic 升级内部也有可能会建立gatt连接，如果ota遇到异常现象可以尝试在设备连接断开后再调用noridc ota升级。
 
+###### 添加依赖
+
+```groovy
+implementation 'no.nordicsemi.android:mcumgr-core:2.7.4'
+implementation 'no.nordicsemi.android:mcumgr-ble:2.7.4'
+```
+
 ###### 前提
 
 需设备为noridc设备。判断接口如下：
