@@ -8506,6 +8506,8 @@ During a Nordic OTA platform upgrade, an internal GATT connection may be establi
 ```groovy
 implementation 'no.nordicsemi.android:mcumgr-core:2.7.4'
 implementation 'no.nordicsemi.android:mcumgr-ble:2.7.4'
+implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+implementation 'no.nordicsemi.android.support.v18:scanner:1.4.2'
 ```
 
 
