@@ -28,7 +28,7 @@
 | 1.2.2   | Added 12 data return documents for manual measurements, as well as a list of manual measurement types supported by the device. | 2025.04.08    |
 | 1.2.3   | And connection confirmation function                         | 2025.04.16    |
 | 1.2.4   | And Nordic OTA Upgrade Function                              | 2025.04.17    |
-| 1.2.5   | And Import SDK MODEL                                                         |       2025.04.21      |
+| 1.2.5   | And Import SDK                                               | 2025.04.21    |
 
 # Import SDK
 
