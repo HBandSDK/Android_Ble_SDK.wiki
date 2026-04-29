@@ -12800,4 +12800,3 @@ VPOperateManager.getInstance().vpQX17SetVibrationMode(bleWriteResponse, EQX17Vib
 
 // 发送"开始"振动，自定义持续2550ms
 VPOperateManager.getInstance().vpQX17SetVibrationMode(bleWriteResponse, EQX17VibrationMode.START, 255);
-```>>>>>>> .r21745
