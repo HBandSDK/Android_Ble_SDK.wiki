@@ -48,9 +48,6 @@ implementation files('libs/vpprotocol-2.3.55.15.aar')
 implementation files('libs/gson-2.2.4.jar')
 /* VPSDK Core Dependencies ----- End */
 
-// AutoNavi (AMap) Map, Search, and Location services (2022-10-26 version)
-implementation files('libs/AMap2DMap_6.0.0_AMapSearch_9.4.5_AMapLocation_6.2.0_20221026.jar')
-
 /* Jerry (Zhuhai Jieli) BLE Platform Libraries ----- Start */
 // Watch UI, RCSP Protocol, OTA updates, and Bitmap conversion tools
 implementation files('libs/JL_Watch_V1.13.1_11214-release.aar')
