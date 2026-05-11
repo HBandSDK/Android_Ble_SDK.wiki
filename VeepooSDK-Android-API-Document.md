@@ -11093,12 +11093,12 @@ public class MiniCheckupResultData {
 }
 ```
 
-MiniCheckupDetailData**--微体检测量结果-v2
+**MiniCheckupDetailData**--The result of mini-checkup test**(v2)**
 
 ```java
 /**
  * 微体检详情数据 | Mini Checkup Detail Data
- * 包含微体检全流程生理与心理健康指标
+ * 包含微体检全流程生理与心理健康指标 | Includes physiological and psychological health indicators covering the entire micro-health checkup process.
  */
 public class MiniCheckupDetailData {
 
@@ -11115,7 +11115,7 @@ public class MiniCheckupDetailData {
 
     /**
      * 血氧饱和度 | Blood Oxygen Saturation
-     * 单位：% | Unit: %
+     * 单位：百分比 | Unit: %
      */
     private int bloodOxygen;
 
@@ -11126,7 +11126,7 @@ public class MiniCheckupDetailData {
 
     /**
      * 情绪指数 | Emotional Index
-     * 值域：-10 ~ 10；-10=极度低落，10=极度高昂
+     * 值域：-10 ~ 10；-10=极度低落，10=极度高昂 | Range: -10 ~ 10
      */
     private int emotion;
 
@@ -11137,25 +11137,25 @@ public class MiniCheckupDetailData {
 
     /**
      * 血糖显示类型 | Blood Glucose Display Type
-     * 1=显示数值 2=显示风险等级 | 1=Value, 2=Risk Level
+     * 1=显示数值，2=显示风险等级 | 1=Show value, 2=Show risk level
      */
     private int bloodGlucoseType;
 
     /**
      * 血糖 | Blood Glucose
-     * 单位：mmol/L / mg/dL | Unit: mmol/L / mg/dL
+     * 单位：mmol/L 或 mg/dL | Unit: mmol/L or mg/dL
      */
     private float bloodGlucose;
 
     /**
      * 体温 | Body Temperature
-     * 单位：℃ | Unit: °C
+     * 单位：摄氏度 | Unit: °C
      */
     private float bodyTemperature = -273.15f;
 
     /**
      * 原始温度 | Original Temperature
-     * 单位：℃ | Unit: °C
+     * 单位：摄氏度 | Unit: °C
      */
     private float originalTemperature = -273.15f;
 
@@ -11171,7 +11171,7 @@ public class MiniCheckupDetailData {
 
     /**
      * 心率变异性 | Heart Rate Variability (HRV)
-     * 范围：1-210 | Range: 1-210
+     * 值域：1 ~ 210 | Range: 1 ~ 210
      */
     private int hrv;
 
@@ -11186,7 +11186,7 @@ public class MiniCheckupDetailData {
     private MiniCheckupBodyComponent bodyComponent;
 
     /**
-     * 皮电指标 | Skin Electricity
+     * 皮电指标 | Skin Electricity Index
      */
     private MiniCheckupSkinElectricity skinElectricity;
 }
@@ -11197,49 +11197,49 @@ public class MiniCheckupDetailData {
 public class MiniCheckupBasePersonalInfo {
     /**
      * 性别 | Gender
-     * 0=女 1=男 | 0=Female, 1=Male
+     * 0=女性，1=男性 | 0=Female, 1=Male
      */
     private int gender;
 
     /**
      * 年龄 | Age
-     * 单位：岁 | Unit: Year
+     * 单位：岁 | Unit: year
      */
     private int age;
 
     /**
      * 身高 | Height
-     * 单位：cm | Unit: cm
+     * 单位：厘米 | Unit: cm
      */
     private int height;
 
     /**
      * 体重 | Weight
-     * 单位：kg | Unit: kg
+     * 单位：千克 | Unit: kg
      */
     private int weight;
 }
 
 /**
- * 微体检 - 气泵式血压 | Mini Checkup - Air Pump Blood Pressure
+ * 微体检-气泵式血压 | Mini Checkup - Air Pump Blood Pressure
  */
 public class MiniCheckupBPAirPump {
     /**
-     * 收缩压（高压）| Systolic Blood Pressure
-     * 单位：mmHg | Unit: mmHg
+     * 收缩压(高压) | Systolic Blood Pressure
+     * 单位：毫米汞柱 | Unit: mmHg
      */
     private int systolicBloodPressure;
 
     /**
-     * 舒张压（低压）| Diastolic Blood Pressure
-     * 单位：mmHg | Unit: mmHg
+     * 舒张压(低压) | Diastolic Blood Pressure
+     * 单位：毫米汞柱 | Unit: mmHg
      */
     private int diastolicBloodPressure;
 }
 
 /**
- * 微体检 - 光电式血压 | Mini Checkup - Photoelectric Blood Pressure
- * 字段结构与气泵式血压一致
+ * 微体检-光电式血压 | Mini Checkup - Photoelectric Blood Pressure
+ * 字段结构与气泵式血压一致 | Field structure is consistent with air pump blood pressure
  */
 public class MiniCheckupBPPhotoelectric {
     private int systolicBloodPressure;
@@ -11247,7 +11247,7 @@ public class MiniCheckupBPPhotoelectric {
 }
 
 /**
- * 微体检 - 血液成分 | Mini Checkup - Blood Component
+ * 微体检-血液成分 | Mini Checkup - Blood Component
  */
 public class MiniCheckupBloodComponent {
     /**
@@ -11266,23 +11266,23 @@ public class MiniCheckupBloodComponent {
     private float tAG;
 
     /**
-     * 高密度脂蛋白 | HDL (Good Cholesterol)
+     * 高密度脂蛋白 | High Density Lipoprotein (HDL)
      */
     private float hDL;
 
     /**
-     * 低密度脂蛋白 | LDL (Bad Cholesterol)
+     * 低密度脂蛋白 | Low Density Lipoprotein (LDL)
      */
     private float lDL;
 }
 
 /**
- * 微体检 - 身体成分 | Mini Checkup - Body Component
+ * 微体检-身体成分 | Mini Checkup - Body Component
  */
 public class MiniCheckupBodyComponent {
     /**
      * 性别 | Gender
-     * 0=女 1=男 | 0=Female,1=Male
+     * 0=女性，1=男性 | 0=Female, 1=Male
      */
     private int gender;
 
@@ -11293,132 +11293,136 @@ public class MiniCheckupBodyComponent {
 
     /**
      * 身高 | Height
-     * 单位：cm | Unit: cm
+     * 单位：厘米 | Unit: cm
      */
     private int height;
 
     /**
      * 体重 | Weight
-     * 单位：kg | Unit: kg
+     * 单位：千克 | Unit: kg
      */
     private int weight;
 
     /**
-     * 身体质量指数 BMI
-     * 范围：4.0 ~ 1114.0；小端序；上报值为实际值×10
+     * 身体质量指数 | Body Mass Index (BMI)
+     * 有效范围：4.0 ~ 1114.0；小端序；上报值为实际值放大10倍
+     * Valid range: 4.0 ~ 1114.0; little-endian; reported value ×10
      */
     private float BMI;
 
     /**
      * 体脂率 | Body Fat Rate
-     * 范围：2.0 ~ 48.0
+     * 有效范围：2.0 ~ 48.0 | Valid range: 2.0 ~ 48.0
      */
     private float bodyFatRate;
 
     /**
      * 脂肪量 | Fat Mass
-     * 范围：10.0 ~ 248.0
+     * 有效范围：10.0 ~ 248.0 | Valid range: 10.0 ~ 248.0
      */
     private float fatRate;
 
     /**
      * 去脂体重 | Fat Free Mass (FFM)
-     * 范围：1.0 ~ 132.0
+     * 有效范围：1.0 ~ 132.0 | Valid range: 1.0 ~ 132.0
      */
     private float FFM;
 
     /**
      * 肌肉率 | Muscle Rate
-     * 范围：39.0 ~ 90.0
+     * 有效范围：39.0 ~ 90.0 | Valid range: 39.0 ~ 90.0
      */
     private float muscleRate;
 
     /**
      * 肌肉量 | Muscle Mass
-     * 范围：9.0 ~ 248.0
+     * 有效范围：9.0 ~ 248.0 | Valid range: 9.0 ~ 248.0
      */
     private float muscleMass;
 
     /**
      * 皮下脂肪 | Subcutaneous Fat
-     * 范围：1.0 ~ 47.0
+     * 有效范围：1.0 ~ 47.0 | Valid range: 1.0 ~ 47.0
      */
     private float subcutaneousFat;
 
     /**
      * 体内水分 | Body Water
-     * 范围：28.0 ~ 79.0
+     * 有效范围：28.0 ~ 79.0 | Valid range: 28.0 ~ 79.0
      */
     private float bodyWater;
 
     /**
      * 含水量 | Water Content
-     * 范围：7.0 ~ 217.0
+     * 有效范围：7.0 ~ 217.0 | Valid range: 7.0 ~ 217.0
      */
     private float waterContent;
 
     /**
      * 骨骼肌率 | Skeletal Muscle Rate
-     * 范围：13.0 ~ 69.0
+     * 有效范围：13.0 ~ 69.0 | Valid range: 13.0 ~ 69.0
      */
     private float skeletalMuscleRate;
 
     /**
      * 骨量 | Bone Mass
-     * 范围：2.3 ~ 4.8
+     * 有效范围：2.3 ~ 4.8 | Valid range: 2.3 ~ 4.8
      */
     private float boneMass;
 
     /**
      * 蛋白质占比 | Protein Proportion
-     * 范围：4.0 ~ 26.0
+     * 有效范围：4.0 ~ 26.0 | Valid range: 4.0 ~ 26.0
      */
     private float proteinProportion;
 
     /**
      * 蛋白质量 | Protein Mass
-     * 范围：1.0 ~ 71.0
+     * 有效范围：1.0 ~ 71.0 | Valid range: 1.0 ~ 71.0
      */
     private float proteinMass;
 
     /**
      * 基础代谢率 | Basal Metabolic Rate (BMR)
-     * 范围：25 ~ 14995
+     * 有效范围：25 ~ 14995 | Valid range: 25 ~ 14995
      */
     private float basalMetabolicRate;
 }
 
 /**
- * 微体检 - 皮电指标 | Mini Checkup - Skin Electricity
+ * 微体检-皮电指标 | Mini Checkup - Skin Electricity
  */
 public class MiniCheckupSkinElectricity {
     /**
-     * 情绪 | Emotion
-     * 范围：-10 ~ 10
+     * 情绪值 | Emotion Value
+     * 值域：-10 ~ 10 | Range: -10 ~ 10
      */
     private int emotion;
 
     /**
-     * 皮肤含水量 | Skin Moisture
-     * 范围：1 ~ 99
+     * 皮肤含水量 | Skin Moisture Content
+     * 值域：1 ~ 99 | Range: 1 ~ 99
      */
     private int skinMoistureContent;
 
     /**
-     * 抑郁风险 | Depression Risk
-     * 0=低 1=中 2=高 | 0=Low,1=Medium,2=High
+     * 抑郁症风险 | Depression Risk Level
+     * 0=低风险，1=中风险，2=高风险 | 0=Low, 1=Medium, 2=High
      */
     private int depressionRisk;
 
     /**
-     * 交感神经活跃度 | Sympathetic Activity
-     * 范围：1 ~ 99
+     * 交感神经活跃度 | Sympathetic Nerve Activity
+     * 值域：1 ~ 99 | Range: 1 ~ 99
      */
     private int sympatheticActivity;
 
     /**
      * 皮质醇浓度 | Cortisol Concentration
-     * 单位：ug/L；有效范围：0~500；正常范围：0~230
+     * 单位：微克/升 | Unit: ug/L
+     * 有效范围：0 ~ 500 ug/L | Valid range: 0 ~ 500 ug/L
+     * 正常参考范围：0 ~ 230 ug/L | Normal range: 0 ~ 230 ug/L
+     * 换算：10 ug/L = 1 ug/dL；1 nmol/L = 0.36247 ug/L
      */
     private int cortisolConcentration;
 }
