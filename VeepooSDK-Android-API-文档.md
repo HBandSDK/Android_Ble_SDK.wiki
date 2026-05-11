@@ -45,6 +45,8 @@ implementation files('libs/vpprotocol-2.3.55.15.aar')
 implementation files('libs/gson-2.2.4.jar')
 /*VPSDK 核心依赖-----End*/
 
+implementation files('libs/AMap2DMap_6.0.0_AMapSearch_9.4.5_AMapLocation_6.2.0_20221026.jar')
+
 /*杰理BLE平台相关库-----Start*/
 implementation files('libs/JL_Watch_V1.13.1_11214-release.aar')
 implementation files('libs/jl_rcsp_V0.7.2_527-release.aar')
@@ -11397,16 +11399,12 @@ public class MiniCheckupDetailData {
     /**
      * 情绪指数 (Emotional Index / Mood)
      * 值域：-10 到 10，-10 表示极度低落/负面，10 表示极度高昂/正面。
-     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
      */
-    @Deprecated
     private int emotion;
 
     /**
      * 疲劳度指数 (Fatigue Index)
-     * 改功能暂未启用未赋值，请忽视（This feature is not yet enabled and has not been assigned a value; please ignore it.）
      */
-    @Deprecated
     private int fatigue;
 
     /**
