@@ -12701,6 +12701,14 @@ void setQH15HealthData(QH15HealthData data, IBleWriteResponse bleWriteResponse, 
 | **goalStatus**                | Int          | Health goal status                     |
 | **timestamp**                 | Int          | Downlink data timestamp                |
 
+**HealthStatus** - Enum of Health Status Trends
+
+| Enum Value | Description               |
+| ---------- | ------------------------- |
+| INCREASE   | Health status is increase |
+| STABLE     | Health status is stable   |
+| DECREASE   | Health status is decrease |
+
 **IQH15HealthDataOptListener** -- QH15 Health Data Operation Listeners
 
 ```java
