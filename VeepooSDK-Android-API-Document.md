@@ -12629,77 +12629,77 @@ void setQH15HealthData(QH15HealthData data, IBleWriteResponse bleWriteResponse, 
 
 **QH15HealthData** -- QH15 Health Data
 
-| **Variable**                  | **Type**     | **Description**                        |
-| ----------------------------- | ------------ | -------------------------------------- |
-| **biosAge**                   | Int          | BIOS Age                               |
-| **heartAge**                  | Int          | Heart Age                              |
-| **fitnessAge**                | Int          | Fitness Age                            |
-| **biosAgeStatus**             | HealthStatus | BIOS Age Status                        |
-| **heartAgeStatus**            | HealthStatus | Heart Age Status                       |
-| **fitnessAgeStatus**          | HealthStatus | Fitness Age Status                     |
-| **biosAgeChange**             | Int          | BIOS Age Change Value                  |
-| **heartAgeChange**            | Int          | Heart Age Change Value                 |
-| **fitnessAgeChange**          | Int          | Fitness Age Change Value               |
-| **biosAge90Days**             | IntArray     | 90 days data of BIOS age               |
-| **heartAge90Days**            | IntArray     | 90 days data of heart age              |
-| **fitnessAge90Days**          | IntArray     | 90 days data of fitness age            |
-| **biosAgeLastMonth**          | Int          | Last month BIOS age data               |
-| **heartAgeLastMonth**         | Int          | Last month heart age data              |
-| **fitnessAgeLastMonth**       | Int          | Last month fitness age data            |
-| **biosAgeLastYear**           | Int          | Last year BIOS age data                |
-| **heartAgeLastYear**          | Int          | Last year heart age data               |
-| **fitnessAgeLastYear**        | Int          | Last year fitness age data             |
-| **biosAgeLastMonthStatus**    | HealthStatus | Last month BIOS age status             |
-| **heartAgeLastMonthStatus**   | HealthStatus | Last month heart age status            |
-| **fitnessAgeLastMonthStatus** | HealthStatus | Last month fitness age status          |
-| **biosAgeLastYearStatus**     | HealthStatus | Last year BIOS age status              |
-| **heartAgeLastYearStatus**    | HealthStatus | Last year heart age status             |
-| **fitnessAgeLastYearStatus**  | HealthStatus | Last year fitness age status           |
-| **biosAgeLastMonthChange**    | Int          | Last month BIOS age change value       |
-| **heartAgeLastMonthChange**   | Int          | Last month heart age change value      |
-| **fitnessAgeLastMonthChange** | Int          | Last month fitness age change value    |
-| **biosAgeLastYearChange**     | Int          | Last year BIOS age change value        |
-| **heartAgeLastYearChange**    | Int          | Last year heart age change value       |
-| **fitnessAgeLastYearChange**  | Int          | Last year fitness age change value     |
-| **cardiovascularRisk**        | Int          | Cardiovascular disease risk            |
-| **dementiaRisk**              | Int          | Dementia risk                          |
-| **diabetesRisk**              | Int          | Diabetes risk                          |
-| **cardiovascularRiskStatus**  | HealthStatus | Cardiovascular risk status             |
-| **dementiaRiskStatus**        | HealthStatus | Dementia risk status                   |
-| **diabetesRiskStatus**        | HealthStatus | Diabetes risk status                   |
-| **cardiovascularRiskChange**  | Int          | Cardiovascular risk change value       |
-| **dementiaRiskChange**        | Int          | Dementia risk change value             |
-| **diabetesRiskChange**        | Int          | Diabetes risk change value             |
-| **heartAttackRisk**           | Int          | Heart attack risk                      |
-| **strokeRisk**                | Int          | Stroke risk                            |
-| **heartFailureRisk**          | Int          | Heart failure risk                     |
-| **heartAttackRiskStatus**     | HealthStatus | Heart attack risk status               |
-| **strokeRiskStatus**          | HealthStatus | Stroke risk status                     |
-| **heartFailureRiskStatus**    | HealthStatus | Heart failure risk status              |
-| **heartAttackRiskChange**     | Int          | Heart attack risk change value         |
-| **strokeRiskChange**          | Int          | Stroke risk change value               |
-| **heartFailureRiskChange**    | Int          | Heart failure risk change value        |
-| **memoryLossRisk**            | Int          | Memory decline risk                    |
-| **fallInjuryRisk**            | Int          | Fall and injury risk                   |
-| **loseIndependentRisk**       | Int          | Loss of self-care ability risk         |
-| **memoryLossRiskStatus**      | HealthStatus | Memory decline risk status             |
-| **fallInjuryRiskStatus**      | HealthStatus | Fall and injury risk status            |
-| **loseIndependentRiskStatus** | HealthStatus | Loss of self-care ability risk status  |
-| **memoryLossRiskChange**      | Int          | Memory decline risk change value       |
-| **fallInjuryRiskChange**      | Int          | Fall and injury risk change value      |
-| **loseIndependentRiskChange** | Int          | Loss of self-care ability change value |
-| **kidneyDiseaseRisk**         | Int          | Kidney disease risk                    |
-| **nerveDamageRisk**           | Int          | Nerve damage risk                      |
-| **visionLossRisk**            | Int          | Vision loss risk                       |
-| **kidneyDiseaseRiskStatus**   | HealthStatus | Kidney disease risk status             |
-| **nerveDamageRiskStatus**     | HealthStatus | Nerve damage risk status               |
-| **visionLossRiskStatus**      | HealthStatus | Vision loss risk status                |
-| **kidneyDiseaseRiskChange**   | Int          | Kidney disease risk change value       |
-| **nerveDamageRiskChange**     | Int          | Nerve damage risk change value         |
-| **visionLossRiskChange**      | Int          | Vision loss risk change value          |
-| **nutritionStatus**           | Int          | Nutrition status                       |
-| **goalStatus**                | Int          | Health goal status                     |
-| **timestamp**                 | Int          | Downlink data timestamp                |
+| **Variable**                  | **Type**     | **Description**                                 |
+| ----------------------------- | ------------ | ----------------------------------------------- |
+| **biosAge**                   | Int          | BIOS Age （0~120）                              |
+| **heartAge**                  | Int          | Heart Age（0~120）                              |
+| **fitnessAge**                | Int          | Fitness Age（0~120）                            |
+| **biosAgeStatus**             | HealthStatus | BIOS Age Status                                 |
+| **heartAgeStatus**            | HealthStatus | Heart Age Status                                |
+| **fitnessAgeStatus**          | HealthStatus | Fitness Age Status                              |
+| **biosAgeChange**             | Int          | BIOS Age Change Value（0~99）                   |
+| **heartAgeChange**            | Int          | Heart Age Change Value（0~99）                  |
+| **fitnessAgeChange**          | Int          | Fitness Age Change Value（0~99）                |
+| **biosAge90Days**             | IntArray     | 90 days data of BIOS age （0~120）              |
+| **heartAge90Days**            | IntArray     | 90 days data of heart age（0~120）              |
+| **fitnessAge90Days**          | IntArray     | 90 days data of fitness age（0~120）            |
+| **biosAgeLastMonth**          | Int          | Last month BIOS age data（0~120）               |
+| **heartAgeLastMonth**         | Int          | Last month heart age data（0~120）              |
+| **fitnessAgeLastMonth**       | Int          | Last month fitness age data（0~120）            |
+| **biosAgeLastYear**           | Int          | Last year BIOS age data（0~120）                |
+| **heartAgeLastYear**          | Int          | Last year heart age data（0~120）               |
+| **fitnessAgeLastYear**        | Int          | Last year fitness age data（0~120）             |
+| **biosAgeLastMonthStatus**    | HealthStatus | Last month BIOS age status                      |
+| **heartAgeLastMonthStatus**   | HealthStatus | Last month heart age status                     |
+| **fitnessAgeLastMonthStatus** | HealthStatus | Last month fitness age status                   |
+| **biosAgeLastYearStatus**     | HealthStatus | Last year BIOS age status                       |
+| **heartAgeLastYearStatus**    | HealthStatus | Last year heart age status                      |
+| **fitnessAgeLastYearStatus**  | HealthStatus | Last year fitness age status                    |
+| **biosAgeLastMonthChange**    | Int          | Last month BIOS age change value（0~99）        |
+| **heartAgeLastMonthChange**   | Int          | Last month heart age change value（0~99）       |
+| **fitnessAgeLastMonthChange** | Int          | Last month fitness age change value（0~99）     |
+| **biosAgeLastYearChange**     | Int          | Last year BIOS age change value（0~99）         |
+| **heartAgeLastYearChange**    | Int          | Last year heart age change value（0~99）        |
+| **fitnessAgeLastYearChange**  | Int          | Last year fitness age change value（0~99）      |
+| **cardiovascularRisk**        | Int          | Cardiovascular disease risk（0~100）            |
+| **dementiaRisk**              | Int          | Dementia risk（0~100）                          |
+| **diabetesRisk**              | Int          | Diabetes risk（0~100）                          |
+| **cardiovascularRiskStatus**  | HealthStatus | Cardiovascular risk status                      |
+| **dementiaRiskStatus**        | HealthStatus | Dementia risk status                            |
+| **diabetesRiskStatus**        | HealthStatus | Diabetes risk status                            |
+| **cardiovascularRiskChange**  | Int          | Cardiovascular risk change value（0~100）       |
+| **dementiaRiskChange**        | Int          | Dementia risk change value（0~100）             |
+| **diabetesRiskChange**        | Int          | Diabetes risk change value（0~100）             |
+| **heartAttackRisk**           | Int          | Heart attack risk（0~100）                      |
+| **strokeRisk**                | Int          | Stroke risk（0~100）                            |
+| **heartFailureRisk**          | Int          | Heart failure risk（0~100）                     |
+| **heartAttackRiskStatus**     | HealthStatus | Heart attack risk status                        |
+| **strokeRiskStatus**          | HealthStatus | Stroke risk status                              |
+| **heartFailureRiskStatus**    | HealthStatus | Heart failure risk status                       |
+| **heartAttackRiskChange**     | Int          | Heart attack risk change value（0~100）         |
+| **strokeRiskChange**          | Int          | Stroke risk change value（0~100）               |
+| **heartFailureRiskChange**    | Int          | Heart failure risk change value（0~100）        |
+| **memoryLossRisk**            | Int          | Memory decline risk（0~100）                    |
+| **fallInjuryRisk**            | Int          | Fall and injury risk（0~100）                   |
+| **loseIndependentRisk**       | Int          | Loss of self-care ability risk（0~100）         |
+| **memoryLossRiskStatus**      | HealthStatus | Memory decline risk status                      |
+| **fallInjuryRiskStatus**      | HealthStatus | Fall and injury risk status                     |
+| **loseIndependentRiskStatus** | HealthStatus | Loss of self-care ability risk status           |
+| **memoryLossRiskChange**      | Int          | Memory decline risk change value（0~100）       |
+| **fallInjuryRiskChange**      | Int          | Fall and injury risk change value（0~100）      |
+| **loseIndependentRiskChange** | Int          | Loss of self-care ability change value（0~100） |
+| **kidneyDiseaseRisk**         | Int          | Kidney disease risk（0~100）                    |
+| **nerveDamageRisk**           | Int          | Nerve damage risk（0~100）                      |
+| **visionLossRisk**            | Int          | Vision loss risk（0~100）                       |
+| **kidneyDiseaseRiskStatus**   | HealthStatus | Kidney disease risk status                      |
+| **nerveDamageRiskStatus**     | HealthStatus | Nerve damage risk status                        |
+| **visionLossRiskStatus**      | HealthStatus | Vision loss risk status                         |
+| **kidneyDiseaseRiskChange**   | Int          | Kidney disease risk change value（0~100）       |
+| **nerveDamageRiskChange**     | Int          | Nerve damage risk change value（0~100）         |
+| **visionLossRiskChange**      | Int          | Vision loss risk change value（0~100）          |
+| **nutritionStatus**           | Int          | Nutrition status（0~100）                       |
+| **goalStatus**                | Int          | Health goal status（0~100）                     |
+| **timestamp**                 | Int          | Downlink data timestamp                         |
 
 **HealthStatus** - Enum of Health Status Trends
 
