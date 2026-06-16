@@ -35,6 +35,7 @@
 | 1.2.9 | 新增QX17数据采集流控功能（IMU/GPS/心率实时采集）及振动马达控制接口 | 2026.04.29 |
 | 1.3.0 | 新增中科ota文档 | 2026.05.21 |
 | 1.3.1 | 新增QH15健康数据相关接口 | 2026.05.28 |
+| 1.3.2 | 新增提醒事件以及运动状态 | 2026.06.16 |
 ## 导入SDK
 添加依赖
 
@@ -600,9 +601,18 @@ public interface IDeviceFuctionDataListener extends IListener {
 
 **DeviceFunctionPackage5** -- 第五包设备功能状态[是否支持]
 
-| 变量          | 类型            | 备注         |
-| ------------- | --------------- | ------------ |
-| textImagePush | EFunctionStatus | 图文推送功能 |
+| 变量                         | 类型            | 备注                                                         |
+| ---------------------------- | --------------- | ------------------------------------------------------------ |
+| textImagePush                | EFunctionStatus | 图文推送功能                                                 |
+| GSR                          | EFunctionStatus | 皮电功能                                                     |
+| safetyProtection             | EFunctionStatus | 安全守护功能                                                 |
+| screenType                   | Int             | 屏幕类型* * 0x01 无屏手环 * * 0x02 戒指 * * 0x03 方屏 * * 0x04 圆屏 |
+| barometer                    | EFunctionStatus | 气压计                                                       |
+| touchICType                  | EFunctionStatus | 触摸IC类型功能                                               |
+| newProductionTestProtocolTag | EFunctionStatus | 触摸IC类型功能                                               |
+| pttControl                   | EFunctionStatus | PTT 控制功能                                                 |
+| sportStatus                  | EFunctionStatus | 运动状态功能                                                 |
+| remindEvent                  | EFunctionStatus | 提醒事件功能                                                 |
 
 
 
@@ -1261,22 +1271,23 @@ fun onOriginSpo2OriginListDataChange(originSpo2hDataList:List<Spo2hOriginData>)
 
 **OriginData3** -- 5分钟日常数据(继承OriginData，原基础上增加多了一下数据返回)
 
-| 变量           | 类型           | 备注                 |
-| -------------- | -------------- | -------------------- |
-| gesture        | IntArray       | 佩戴姿态类型         |
-| ppgs           | IntArray       | 5分钟脉率值          |
-| ecgs           | IntArray       | 5分钟心率值          |
-| resRates       | IntArray       | 5分钟呼吸率值        |
-| sleepStates    | IntArray       | 5分钟睡眠状态值      |
-| oxygens        | IntArray       | 5分钟血氧值          |
-| apneaResults   | IntArray       | 呼吸暂停次数数组     |
-| hypoxiaTimes   | IntArray       | 缺氧时间数组         |
-| cardiacLoads   | IntArray       | 心脏负荷数组         |
-| isHypoxias     | IntArray       | 呼吸暂停结果数组     |
-| corrects       | IntArray       | 血氧矫正值字符串数组 |
-| bloodGlucose   | Int            | 血糖值               |
-| bloodComponent | BloodComponent | 血液成分             |
-|                |                |                      |
+| 变量               | 类型           | 备注                                                         |
+| ------------------ | -------------- | ------------------------------------------------------------ |
+| gesture            | IntArray       | 佩戴姿态类型                                                 |
+| ppgs               | IntArray       | 5分钟脉率值                                                  |
+| ecgs               | IntArray       | 5分钟心率值                                                  |
+| resRates           | IntArray       | 5分钟呼吸率值                                                |
+| sleepStates        | IntArray       | 5分钟睡眠状态值                                              |
+| oxygens            | IntArray       | 5分钟血氧值                                                  |
+| apneaResults       | IntArray       | 呼吸暂停次数数组                                             |
+| hypoxiaTimes       | IntArray       | 缺氧时间数组                                                 |
+| cardiacLoads       | IntArray       | 心脏负荷数组                                                 |
+| isHypoxias         | IntArray       | 呼吸暂停结果数组                                             |
+| corrects           | IntArray       | 血氧矫正值字符串数组                                         |
+| bloodGlucose       | Int            | 血糖值                                                       |
+| bloodComponent     | BloodComponent | 血液成分                                                     |
+| sportStatusVersion | Int            | 运动状态版本，默认为1， 0表示不支持                          |
+| sportStatus        | IntArray       | 5分钟运动状态.  `0x00` 未知，0x01` 走路， `0x02` 跑步， `0x03 静息 |
 
 **BloodComponent** --血液成分
 
@@ -12018,6 +12029,75 @@ VPOperateManager.getInstance().bleDeviceRename("MyDevice", object : IDeviceRenam
 }, bleWriteResponse)
 ```
 
+## 提醒事件功能
+
+在使用提醒事件功能之前，需判断设备是否支持提醒事件功能
+
+判断条件：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportRemindEvent()
+```
+
+#### 读取提醒事件
+
+###### 接口
+
+```kotlin
+readHistoricalDataReminderEvents(IBleWriteResponse bleWriteResponse, ERemindEvent event, long timestampSeconds)
+```
+
+###### 参数解释
+
+| 参数名           | 类型              | 备注                 |
+| ---------------- | ----------------- | -------------------- |
+| event            | ERemindEvent      | 提醒事件类型         |
+| timestampSeconds | long              | 需要读取事件的时间戳 |
+| bleWriteResponse | IBleWriteResponse | 写入操作监听         |
+
+**ERemindEvent** --- 提醒事件类型
+
+| 参数名    | 备注          |
+| --------- | ------------- |
+| ALL       | 所有提醒      |
+| FALL      | 跌倒提醒事件  |
+| SEDENTARY | 久坐提醒 事件 |
+
+#### 监听提醒事件
+
+###### 接口
+
+```kotlin
+setReminderEventReportListener(IRemindEventListener listener)
+```
+
+###### 参数解释
+
+| 参数名   | 类型                 | 备注                         |
+| -------- | -------------------- | ---------------------------- |
+| listener | IRemindEventListener | 提醒事件读取以及主动上报监听 |
+
+**IRemindEventListener** -- 健康提醒数据监听
+
+```kotlin
+interface IRemindEventListener {
+
+    /**
+     * 提醒事件读取结果回调
+     * Callback for remind event read result
+     */
+    fun onRemindEventRead(data: ArrayList<RemindEvent>)
+
+    /**
+     * 提醒事件触发主动回调
+     * Active callback triggered when remind event occurs
+     */
+    fun onRemindEventReport(data: ArrayList<RemindEvent>)
+}
+```
+
+
+
 ## 定制项目功能
 
 ### JH58 PPG测量功能
@@ -12919,85 +12999,77 @@ void setQH15HealthData(QH15HealthData data, IBleWriteResponse bleWriteResponse, 
 
 **QH15HealthData** -- 健康数据
 
-| **变量**                      | **类型**     | **描述**                         |
-| ----------------------------- | ------------ | -------------------------------- |
-| **biosAge**                   | Int          | BIOS年龄（ 0~120）               |
-| **heartAge**                  | Int          | 心脏年龄（ 0~120）               |
-| **fitnessAge**                | Int          | 健身年龄（ 0~120）               |
-| **biosAgeStatus**             | HealthStatus | BIOS年龄状态                     |
-| **heartAgeStatus**            | HealthStatus | 心脏年龄状态                     |
-| **fitnessAgeStatus**          | HealthStatus | 健身年龄状态                     |
-| **biosAgeChange**             | Int          | BIOS年龄变化值（ 0~99）          |
-| **heartAgeChange**            | Int          | 心脏年龄变化值（ 0~99）          |
-| **fitnessAgeChange**          | Int          | 健身年龄变化值（ 0~99）          |
-| **biosAge90Days**             | IntArray     | BIOS年龄90天数据（ 0~120）       |
-| **heartAge90Days**            | IntArray     | 心脏年龄90天数据（ 0~120）       |
-| **fitnessAge90Days**          | IntArray     | 健身年龄90天数据（ 0~120）       |
-| **biosAgeLastMonth**          | Int          | BIOS年龄上月数据（ 0~120）       |
-| **heartAgeLastMonth**         | Int          | 心脏年龄上月数据（ 0~120）       |
-| **fitnessAgeLastMonth**       | Int          | 健身年龄上月数据（ 0~120）       |
-| **biosAgeLastYear**           | Int          | BIOS年龄去年数据（ 0~120）       |
-| **heartAgeLastYear**          | Int          | 心脏年龄去年数据（ 0~120）       |
-| **fitnessAgeLastYear**        | Int          | 健身年龄去年数据（ 0~120）       |
-| **biosAgeLastMonthStatus**    | HealthStatus | BIOS年龄上月状态                 |
-| **heartAgeLastMonthStatus**   | HealthStatus | 心脏年龄上月状态                 |
-| **fitnessAgeLastMonthStatus** | HealthStatus | 健身年龄上月状态                 |
-| **biosAgeLastYearStatus**     | HealthStatus | BIOS年龄去年状态                 |
-| **heartAgeLastYearStatus**    | HealthStatus | 心脏年龄去年状态                 |
-| **fitnessAgeLastYearStatus**  | HealthStatus | 健身年龄去年状态                 |
-| **biosAgeLastMonthChange**    | Int          | BIOS年龄上月变化值（ 0~99）      |
-| **heartAgeLastMonthChange**   | Int          | 心脏年龄上月变化值（ 0~99）      |
-| **fitnessAgeLastMonthChange** | Int          | 健身年龄上月变化值（ 0~99）      |
-| **biosAgeLastYearChange**     | Int          | BIOS年龄去年变化值（ 0~99）      |
-| **heartAgeLastYearChange**    | Int          | 心脏年龄去年变化值（ 0~99）      |
-| **fitnessAgeLastYearChange**  | Int          | 健身年龄去年变化值（ 0~99）      |
-| **cardiovascularRisk**        | Int          | 心血管风险（ 0~100）             |
-| **dementiaRisk**              | Int          | 痴呆风险（ 0~100）               |
-| **diabetesRisk**              | Int          | 糖尿病风险（ 0~100）             |
-| **cardiovascularRiskStatus**  | HealthStatus | 心血管风险状态                   |
-| **dementiaRiskStatus**        | HealthStatus | 痴呆风险状态                     |
-| **diabetesRiskStatus**        | HealthStatus | 糖尿病风险状态                   |
-| **cardiovascularRiskChange**  | Int          | 心血管风险变化值（ 0~100）       |
-| **dementiaRiskChange**        | Int          | 痴呆风险变化值（ 0~100）         |
-| **diabetesRiskChange**        | Int          | 糖尿病风险变化值（ 0~100）       |
-| **heartAttackRisk**           | Int          | 心脏病发作风险（ 0~100）         |
-| **strokeRisk**                | Int          | 中风风险（ 0~100）               |
-| **heartFailureRisk**          | Int          | 心力衰竭风险（ 0~100）           |
-| **heartAttackRiskStatus**     | HealthStatus | 心脏病发作风险状态               |
-| **strokeRiskStatus**          | HealthStatus | 中风风险状态                     |
-| **heartFailureRiskStatus**    | HealthStatus | 心力衰竭风险状态                 |
-| **heartAttackRiskChange**     | Int          | 心脏病发作风险变化值（ 0~100）   |
-| **strokeRiskChange**          | Int          | 中风风险变化值（ 0~100）         |
-| **heartFailureRiskChange**    | Int          | 心力衰竭风险变化值（ 0~100）     |
-| **memoryLossRisk**            | Int          | 记忆力衰退风险（ 0~100）         |
-| **fallInjuryRisk**            | Int          | 跌倒受伤风险（ 0~100）           |
-| **loseIndependentRisk**       | Int          | 丧失自理能力风险（ 0~100）       |
-| **memoryLossRiskStatus**      | HealthStatus | 记忆力衰退风险状态               |
-| **fallInjuryRiskStatus**      | HealthStatus | 跌倒受伤风险状态                 |
-| **loseIndependentRiskStatus** | HealthStatus | 丧失自理能力风险状态             |
-| **memoryLossRiskChange**      | Int          | 记忆力衰退风险变化值（ 0~100）   |
-| **fallInjuryRiskChange**      | Int          | 跌倒受伤风险变化值（ 0~100）     |
-| **loseIndependentRiskChange** | Int          | 丧失自理能力风险变化值（ 0~100） |
-| **kidneyDiseaseRisk**         | Int          | 肾脏疾病风险（ 0~100）           |
-| **nerveDamageRisk**           | Int          | 神经损伤风险（ 0~100）           |
-| **visionLossRisk**            | Int          | 视力丧失风险（ 0~100）           |
-| **kidneyDiseaseRiskStatus**   | HealthStatus | 肾脏疾病风险状态                 |
-| **nerveDamageRiskStatus**     | HealthStatus | 神经损伤风险状态                 |
-| **visionLossRiskStatus**      | HealthStatus | 视力丧失风险状态                 |
-| **kidneyDiseaseRiskChange**   | Int          | 肾脏疾病风险变化值（ 0~100）     |
-| **nerveDamageRiskChange**     | Int          | 神经损伤风险变化值（ 0~100）     |
-| **visionLossRiskChange**      | Int          | 视力丧失风险变化值（ 0~100）     |
-| **nutritionStatus**           | Int          | 营养状况（ 0~100）               |
-| **goalStatus**                | Int          | 健康目标状态（ 0~100）           |
-| **timestamp**                 | Int          | 下发数据时间戳                   |
-
-**HealthStatus** - 健康趋势枚举
-
-| 枚举值   | 描述      |
-| -------- | --------- |
-| INCREASE | 增加/上升 |
-| STABLE   | 稳定      |
-| DECREASE | 减少/下降 |
+| **变量**                      | **类型**     | **描述**               |
+| ----------------------------- | ------------ | ---------------------- |
+| **biosAge**                   | Int          | BIOS年龄               |
+| **heartAge**                  | Int          | 心脏年龄               |
+| **fitnessAge**                | Int          | 健身年龄               |
+| **biosAgeStatus**             | HealthStatus | BIOS年龄状态           |
+| **heartAgeStatus**            | HealthStatus | 心脏年龄状态           |
+| **fitnessAgeStatus**          | HealthStatus | 健身年龄状态           |
+| **biosAgeChange**             | Int          | BIOS年龄变化值         |
+| **heartAgeChange**            | Int          | 心脏年龄变化值         |
+| **fitnessAgeChange**          | Int          | 健身年龄变化值         |
+| **biosAge90Days**             | IntArray     | BIOS年龄90天数据       |
+| **heartAge90Days**            | IntArray     | 心脏年龄90天数据       |
+| **fitnessAge90Days**          | IntArray     | 健身年龄90天数据       |
+| **biosAgeLastMonth**          | Int          | BIOS年龄上月数据       |
+| **heartAgeLastMonth**         | Int          | 心脏年龄上月数据       |
+| **fitnessAgeLastMonth**       | Int          | 健身年龄上月数据       |
+| **biosAgeLastYear**           | Int          | BIOS年龄去年数据       |
+| **heartAgeLastYear**          | Int          | 心脏年龄去年数据       |
+| **fitnessAgeLastYear**        | Int          | 健身年龄去年数据       |
+| **biosAgeLastMonthStatus**    | HealthStatus | BIOS年龄上月状态       |
+| **heartAgeLastMonthStatus**   | HealthStatus | 心脏年龄上月状态       |
+| **fitnessAgeLastMonthStatus** | HealthStatus | 健身年龄上月状态       |
+| **biosAgeLastYearStatus**     | HealthStatus | BIOS年龄去年状态       |
+| **heartAgeLastYearStatus**    | HealthStatus | 心脏年龄去年状态       |
+| **fitnessAgeLastYearStatus**  | HealthStatus | 健身年龄去年状态       |
+| **biosAgeLastMonthChange**    | Int          | BIOS年龄上月变化值     |
+| **heartAgeLastMonthChange**   | Int          | 心脏年龄上月变化值     |
+| **fitnessAgeLastMonthChange** | Int          | 健身年龄上月变化值     |
+| **biosAgeLastYearChange**     | Int          | BIOS年龄去年变化值     |
+| **heartAgeLastYearChange**    | Int          | 心脏年龄去年变化值     |
+| **fitnessAgeLastYearChange**  | Int          | 健身年龄去年变化值     |
+| **cardiovascularRisk**        | Int          | 心血管风险             |
+| **dementiaRisk**              | Int          | 痴呆风险               |
+| **diabetesRisk**              | Int          | 糖尿病风险             |
+| **cardiovascularRiskStatus**  | HealthStatus | 心血管风险状态         |
+| **dementiaRiskStatus**        | HealthStatus | 痴呆风险状态           |
+| **diabetesRiskStatus**        | HealthStatus | 糖尿病风险状态         |
+| **cardiovascularRiskChange**  | Int          | 心血管风险变化值       |
+| **dementiaRiskChange**        | Int          | 痴呆风险变化值         |
+| **diabetesRiskChange**        | Int          | 糖尿病风险变化值       |
+| **heartAttackRisk**           | Int          | 心脏病发作风险         |
+| **strokeRisk**                | Int          | 中风风险               |
+| **heartFailureRisk**          | Int          | 心力衰竭风险           |
+| **heartAttackRiskStatus**     | HealthStatus | 心脏病发作风险状态     |
+| **strokeRiskStatus**          | HealthStatus | 中风风险状态           |
+| **heartFailureRiskStatus**    | HealthStatus | 心力衰竭风险状态       |
+| **heartAttackRiskChange**     | Int          | 心脏病发作风险变化值   |
+| **strokeRiskChange**          | Int          | 中风风险变化值         |
+| **heartFailureRiskChange**    | Int          | 心力衰竭风险变化值     |
+| **memoryLossRisk**            | Int          | 记忆力衰退风险         |
+| **fallInjuryRisk**            | Int          | 跌倒受伤风险           |
+| **loseIndependentRisk**       | Int          | 丧失自理能力风险       |
+| **memoryLossRiskStatus**      | HealthStatus | 记忆力衰退风险状态     |
+| **fallInjuryRiskStatus**      | HealthStatus | 跌倒受伤风险状态       |
+| **loseIndependentRiskStatus** | HealthStatus | 丧失自理能力风险状态   |
+| **memoryLossRiskChange**      | Int          | 记忆力衰退风险变化值   |
+| **fallInjuryRiskChange**      | Int          | 跌倒受伤风险变化值     |
+| **loseIndependentRiskChange** | Int          | 丧失自理能力风险变化值 |
+| **kidneyDiseaseRisk**         | Int          | 肾脏疾病风险           |
+| **nerveDamageRisk**           | Int          | 神经损伤风险           |
+| **visionLossRisk**            | Int          | 视力丧失风险           |
+| **kidneyDiseaseRiskStatus**   | HealthStatus | 肾脏疾病风险状态       |
+| **nerveDamageRiskStatus**     | HealthStatus | 神经损伤风险状态       |
+| **visionLossRiskStatus**      | HealthStatus | 视力丧失风险状态       |
+| **kidneyDiseaseRiskChange**   | Int          | 肾脏疾病风险变化值     |
+| **nerveDamageRiskChange**     | Int          | 神经损伤风险变化值     |
+| **visionLossRiskChange**      | Int          | 视力丧失风险变化值     |
+| **nutritionStatus**           | Int          | 营养状况               |
+| **goalStatus**                | Int          | 健康目标状态           |
+| **timestamp**                 | Int          | 下发数据时间戳         |
 
 **IQH15HealthDataOptListener** -- QH15定制功能的数据操作监听
 
