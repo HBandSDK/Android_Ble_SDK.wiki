@@ -11992,7 +11992,7 @@ setHealthLightStatus(EHealthLightStatus status, IBleWriteResponse bleWriteRespon
 ###### interface
 
 ```kotlin
-readHealthLightStatus(IBleWriteResponse bleWriteResponse, IHealthLightListener listener)
+readHealthLightStatus(IBleWriteResponse bleWriteResponse)
 ```
 
 ###### Parameter Explanation
