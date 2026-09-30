@@ -45,6 +45,8 @@
 | 1.3.9 | 新增日志模块接入说明 | 2026.09.15 |
 | 1.4.0 | 1.新增压力测量开始/结束接口<br />2.新增设备控制功能：复位、关机、恢复出厂设置（清除数据） | 2026.09.18 |
 | 1.4.1 | 新增JH76定制SN码设置功能（读取/设置/修改/删除） | 2026.09.23 |
+| 1.4.2 | 新增YM23PRO定制佩戴状态上报与测试状态功能 | 2026.09.24 |
+| 1.4.3 | 新增QH15定制亲情守护功能接口 | 2026.09.29 |
 
 ## 导入SDK
 添加依赖
@@ -15397,6 +15399,514 @@ VPOperateManager.getInstance().deleteJH76SNCode({ error ->
     resultLabel.text = if (error == EJH76SNCodeError.SUCCESS) "删除成功" else "删除失败：" + error.des
 }, bleWriteResponse)
 ```
+
+### YM23PRO佩戴状态上报与测试状态
+
+YM23PRO(魅客)定制功能，**需要设备支持（YM23PRO定制）**，无需调用接口判断设备是否支持此功能，不使用A7标志位。包含两组接口：佩戴状态上报（开启/关闭/设置监听）与测试状态下发。注意：**只有在佩戴状态上报开启成功后才允许下发测试状态**。
+
+> 说明：
+> 1. 开启佩戴状态上报后，设备先回复开启应答（仅ACK，不携带数据）；之后第一次佩戴检测出结果通过主动上报推送给App，后续佩戴状态有变更时再上报；当测试状态处于检测中/修复中且佩戴通过时，设备每秒上报一次佩戴状态与心率。
+> 2. 蓝牙断开后，两个功能的状态自动清除，需重新下发开启指令。
+> 3. 推荐先开启佩戴状态上报，再下发测试状态。
+
+#### 开启佩戴状态上报-openYM23ProWearReport
+
+开启设备的佩戴状态上报功能。
+
+###### 前提
+
+设备已连接
+
+###### 接口
+
+```kotlin
+openYM23ProWearReport(listener, bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 备注                                                         |
+| ---------------- | -------------------------- | ------------------------------------------------------------ |
+| listener         | IYM23ProWearReportListener | 佩戴状态上报回调监听                                          |
+| bleWriteResponse | IBleWriteResponse          | 写入操作的监听                                               |
+
+#### 关闭佩戴状态上报-closeYM23ProWearReport
+
+关闭设备的佩戴状态上报功能，关闭后设备停止主动上报。
+
+###### 前提
+
+设备已连接
+
+###### 接口
+
+```kotlin
+closeYM23ProWearReport(listener, bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 备注               |
+| ---------------- | -------------------------- | ------------------ |
+| listener         | IYM23ProWearReportListener | 佩戴状态上报回调监听 |
+| bleWriteResponse | IBleWriteResponse          | 写入操作的监听     |
+
+###### 返回数据
+
+**IYM23ProWearReportListener**
+
+```kotlin
+/**
+ * 开启佩戴状态上报的应答
+ *
+ * @param status 设备应答状态
+ */
+fun onYM23ProWearReportOpenResult(status: EYM23ProOptStatus)
+
+/**
+ * 关闭佩戴状态上报的应答
+ *
+ * @param status 设备应答状态
+ */
+fun onYM23ProWearReportCloseResult(status: EYM23ProOptStatus)
+
+/**
+ * 设备主动上报：佩戴状态变更或每秒定时上报
+ *
+ * @param data 上报数据（上报类型 + 佩戴状态 + 心率）
+ */
+fun onYM23ProWearReport(data: YM23ProWearReportData)
+```
+
+**YM23ProWearReportData** -- 佩戴状态上报数据
+
+| 参数名     | 类型                | 备注                                       |
+| ---------- | ------------------- | ------------------------------------------ |
+| reportType | EYM23ProReportType  | 上报类型                                   |
+| wearState  | EYM23ProWearState   | 佩戴状态                                   |
+| heartRate  | int                 | 最近一次检测到的心率值，单位bpm，无有效值为0 |
+
+**EYM23ProOptStatus** -- 设备应答状态
+
+| 枚举值    | 备注           |
+| --------- | -------------- |
+| UNSUPPORT | 不支持该协议   |
+| SUCCESS   | 成功           |
+| FAILED    | 失败           |
+
+**EYM23ProReportType** -- 主动上报类型
+
+| 枚举值       | 备注                                                    |
+| ------------ | ------------------------------------------------------- |
+| WEAR_CHANGE  | 佩戴状态变更上报（首次检测结果及后续变更）              |
+| TIMED_REPORT | 每秒定时上报（仅当测试状态处于检测中/修复中时）         |
+
+**EYM23ProWearState** -- 佩戴状态
+
+| 枚举值   | 备注     |
+| -------- | -------- |
+| WEARED   | 佩戴通过 |
+| NOT_WEAR | 未佩戴   |
+
+#### 设置佩戴状态上报监听-setYM23ProWearReportListener
+
+独立注册佩戴状态上报监听，用于接收设备的主动上报。调用开启/关闭接口时也会自动注册传入的监听，无需重复调用本接口。
+
+###### 接口
+
+```kotlin
+setYM23ProWearReportListener(listener)
+```
+
+###### 参数解释
+
+| 参数名   | 类型                       | 备注                 |
+| -------- | -------------------------- | -------------------- |
+| listener | IYM23ProWearReportListener | 佩戴状态上报回调监听 |
+
+#### 下发测试状态-setYM23ProTestStatus
+
+下发测试状态，共7种状态，设备端同步显示状态图标与文字。其中检测中/修复中为进行中状态，会触发佩戴状态模块的每秒上报；下发空闲即退出测试界面。
+
+###### 前提
+
+设备已连接，且**佩戴状态上报已开启成功**（协议约定，由调用方自行保证，SDK内部不做拦截）
+
+###### 接口
+
+```kotlin
+setYM23ProTestStatus(testStatus, listener, bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                       | 备注                                     |
+| ---------------- | -------------------------- | ---------------------------------------- |
+| testStatus       | EYM23ProTestStatus         | 测试状态                                 |
+| listener         | IYM23ProTestStatusListener | 测试状态下发回调监听                     |
+| bleWriteResponse | IBleWriteResponse          | 写入操作的监听                           |
+
+###### 返回数据
+
+**IYM23ProTestStatusListener**
+
+```kotlin
+/**
+ * 下发测试状态的应答
+ *
+ * @param status     设备应答状态
+ * @param testStatus 设备当前实际所处的测试状态，可通过该值确认状态是否生效
+ */
+fun onYM23ProTestStatusResult(status: EYM23ProOptStatus, testStatus: EYM23ProTestStatus)
+```
+
+**EYM23ProTestStatus** -- 测试状态
+
+| 枚举值       | 状态值 | 设备端显示文字       |
+| ------------ | ------ | -------------------- |
+| IDLE         | 0x00   | 空闲/退出测试界面    |
+| TESTING      | 0x01   | 检测中，请保持静止   |
+| REPAIRING    | 0x02   | 修复中，请保持静止   |
+| TEST_DONE    | 0x03   | 检测完成，请查看APP  |
+| REPAIR_DONE  | 0x04   | 修复完成，请查看APP  |
+| TEST_PAUSE   | 0x05   | 检测暂停             |
+| REPAIR_PAUSE | 0x06   | 修复暂停             |
+
+###### 示例代码
+
+```kotlin
+/// 开启佩戴状态上报
+VPOperateManager.getInstance().openYM23ProWearReport(object : IYM23ProWearReportListener {
+    override fun onYM23ProWearReportOpenResult(status: EYM23ProOptStatus) {
+        resultLabel.text = if (status == EYM23ProOptStatus.SUCCESS) "开启成功" else "开启失败：$status"
+    }
+
+    override fun onYM23ProWearReportCloseResult(status: EYM23ProOptStatus) {
+        resultLabel.text = if (status == EYM23ProOptStatus.SUCCESS) "关闭成功" else "关闭失败：$status"
+    }
+
+    override fun onYM23ProWearReport(data: YM23ProWearReportData) {
+        resultLabel.text = "佩戴上报：$data"
+    }
+}, bleWriteResponse)
+```
+
+```kotlin
+/// 关闭佩戴状态上报
+VPOperateManager.getInstance().closeYM23ProWearReport({ status ->
+    resultLabel.text = if (status == EYM23ProOptStatus.SUCCESS) "关闭成功" else "关闭失败"
+}, bleWriteResponse)
+```
+
+```kotlin
+/// 独立注册佩戴状态上报监听（可选）
+VPOperateManager.getInstance().setYM23ProWearReportListener(object : IYM23ProWearReportListener {
+    override fun onYM23ProWearReportOpenResult(status: EYM23ProOptStatus) {}
+
+    override fun onYM23ProWearReportCloseResult(status: EYM23ProOptStatus) {}
+
+    override fun onYM23ProWearReport(data: YM23ProWearReportData) {
+        resultLabel.text = "佩戴上报：$data"
+    }
+})
+```
+
+```kotlin
+/// 下发测试状态（需在开启佩戴状态上报成功后调用）
+VPOperateManager.getInstance().setYM23ProTestStatus(EYM23ProTestStatus.TESTING, { status, testStatus ->
+    resultLabel.text = if (status == EYM23ProOptStatus.SUCCESS) "下发成功，设备状态：$testStatus" else "下发失败：$status"
+}, bleWriteResponse)
+```
+
+### QH15亲情守护
+
+前提：需设备支持亲情守护功能，判断条件如下：
+
+```
+VpSpGetUtil.getVpSpVariInstance(applicationContext).isSupportSafetyProtection
+```
+
+注：以下所有接口都需在满足设备支持亲情守护功能才能调用
+
+#### 设置安全守护状态
+
+###### 前提
+
+设备已连接，且已注册QH15亲情守护监听（见 注册安全守护状态监听）；APP侧建议先确认已授予精确定位权限并打开系统定位开关。
+
+###### 接口
+
+```java
+ /***
+     * <ul>
+     *     <li style="color:#1055d2">QH15 family guardian: set the safety protection state (unified open/close interface)</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">QH15亲情守护：设置安全守护状态（开启/关闭合一接口），设置结果通过 IQH15SafetyProtectionListener.onQH15SafetyProtectionSetResult 回调获取</li>
+     * </ul>
+     * @param isOpen
+     * <ul>
+     *    <li>true to enable, false to disable</li>
+     *    <li>true:开启 false:关闭</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     */
+    public void setQH15SafetyProtection(boolean isOpen, IBleWriteResponse bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型              | 描述                 |
+| ---------------- | ----------------- | -------------------- |
+| isOpen           | boolean           | true:开启 false:关闭 |
+| bleWriteResponse | IBleWriteResponse | 写入操作的监听       |
+
+###### 数据返回
+
+**EQH15SetProtectionFuncAckState** -- 设置守护状态应答结果（通过 IQH15SafetyProtectionListener.onQH15SafetyProtectionSetResult 回调）
+
+```java
+public enum EQH15SetProtectionFuncAckState {
+    //成功
+    SUCCESS,
+    //手表电量过低无法开启
+    LOW_BATTERY,
+    //定位模块异常
+    LOCATION_MALFUNCTION
+}
+```
+
+**示例代码**
+
+```java
+// 开启守护
+VPOperateManager.getInstance().setQH15SafetyProtection(true, writeResponse);
+// 结束守护
+VPOperateManager.getInstance().setQH15SafetyProtection(false, writeResponse);
+```
+
+#### 注册安全守护状态监听
+
+###### 前提
+
+无（覆盖式注册，全局仅一份实例，建议在设备连接初始化时注册一次）
+
+###### 接口
+
+```java
+ /***
+     * <ul>
+     *     <li style="color:#1055d2">QH15 family guardian: register the safety protection listener</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">QH15亲情守护：设置安全守护状态监听（含APP设置结果的应答回调与手表端操作的状态变化通知）</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>the listener of safety protection state</li>
+     *    <li>安全守护状态监听类</li>
+     * </ul>
+     */
+    public void addQH15SafetyProtectionListener(IQH15SafetyProtectionListener listener)
+```
+
+###### 参数解释
+
+| 参数名   | 类型                          | 描述                     |
+| -------- | ----------------------------- | ------------------------ |
+| listener | IQH15SafetyProtectionListener | QH15亲情守护状态回调监听 |
+
+###### 数据返回
+
+**IQH15SafetyProtectionListener** -- QH15亲情守护状态监听
+
+```java
+public interface IQH15SafetyProtectionListener extends IListener {
+    /**
+     * 设置安全守护状态的应答结果（APP下发开启/关闭指令后设备的应答）
+     * @param ackState 应答结果(成功/手表电量过低无法开启/定位模块异常)
+     */
+    void onQH15SafetyProtectionSetResult(EQH15SetProtectionFuncAckState ackState);
+
+    /**
+     * 设备端安全守护状态变化通知（手表端操作触发）
+     * 注意：手表端已开启时APP不要再重复下发开启，只同步本地状态与UI
+     * @param isOpen    true:开启 false:关闭
+     * @param timestamp 秒级时间戳
+     */
+    void onQH15SafetyProtectionStateChanged(boolean isOpen, long timestamp);
+}
+```
+
+**示例代码**
+
+```java
+VPOperateManager.getInstance().addQH15SafetyProtectionListener(new IQH15SafetyProtectionListener() {
+            @Override
+            public void onQH15SafetyProtectionSetResult(EQH15SetProtectionFuncAckState ackState) {
+                // 设置结果：SUCCESS成功 / LOW_BATTERY手表电量过低 / LOCATION_MALFUNCTION定位模块异常
+            }
+
+            @Override
+            public void onQH15SafetyProtectionStateChanged(boolean isOpen, long timestamp) {
+                // 手表端手动开关，同步本地状态即可，不要重复下发开启
+            }
+        });
+```
+
+#### 注册GNSS实时位置数据监听
+
+###### 前提
+
+无（覆盖式注册，全局仅一份实例，建议在设备连接初始化时注册一次）
+
+###### 接口
+
+```java
+ /***
+     * <ul>
+     *     <li style="color:#1055d2">QH15 family guardian: register the GNSS real-time location listener (including device request REQ and device push PUSH, distinguished by type)</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">QH15亲情守护：监听GNSS实时位置数据（含设备请求实时位置 REQ 与设备推送实时位置 PUSH，通过 type 区分）</li>
+     * </ul>
+     * @param listener
+     * <ul>
+     *    <li>the listener of GNSS real-time location data</li>
+     *    <li>GNSS实时位置数据监听类</li>
+     * </ul>
+     */
+    public void addQH15GnssLocationListener(IQH15GnssLocationListener listener)
+```
+
+###### 参数解释
+
+| 参数名   | 类型                      | 描述                     |
+| -------- | ------------------------- | ------------------------ |
+| listener | IQH15GnssLocationListener | GNSS实时位置数据回调监听 |
+
+###### 数据返回
+
+**IQH15GnssLocationListener** -- GNSS实时位置数据监听
+
+```java
+public interface IQH15GnssLocationListener extends IListener {
+    /**
+     * GNSS实时位置数据通知
+     * @param type  EQH15SPType.REQ: 设备请求APP提供位置（APP取到系统定位后调用 pushQH15GnssLocationData 回推）；
+     *              EQH15SPType.PUSH: 设备推送实时位置数据（直接展示即可）
+     * @param model 位置数据（帧数据不完整时为null）
+     */
+    void onQH15GnssLocation(EQH15SPType type, QH15SecurityProtectionModel model);
+}
+```
+
+**EQH15SPType** -- GNSS实时位置数据通知类型
+
+```java
+public enum EQH15SPType {
+    //请求获取实时位置（设备请求APP提供位置，APP取到定位后需调用 pushQH15GnssLocationData 回推）
+    REQ,
+    //推送实时位置数据（设备主动推送实时位置，直接展示即可）
+    PUSH
+}
+```
+
+**QH15SecurityProtectionModel** -- 安全守护位置数据
+
+```java
+public class QH15SecurityProtectionModel {
+    //蓝牙信号，范围 -128~0，值越大代表距离越近、信号越强，设备据此判断是否采纳APP的经纬度信息，默认-128
+    private int rssi;
+    //纬度（实际值，协议值 = 实际值 x 100000，保留小数点后5位）
+    private double latitude;
+    //经度（实际值，协议值 = 实际值 x 100000，保留小数点后5位）
+    private double longitude;
+    //GNSS状态（下发时必填有效值）
+    private EQH15SecurityProtectionState gnssState;
+    //海拔，单位厘米(cm)，硬件不支持填0
+    private int altitude;
+}
+```
+
+**EQH15SecurityProtectionState** -- GNSS状态
+
+```java
+public enum EQH15SecurityProtectionState {
+    //无指令
+    NONE,
+    //有效定位
+    EFFECTIVE_LOCATION,
+    //无效定位
+    INVALID_LOCATION,
+    //信号差
+    POOR_SIGNAL,
+    //无权限
+    NO_PERMISSION
+}
+```
+
+**示例代码**
+
+```java
+VPOperateManager.getInstance().addQH15GnssLocationListener(new IQH15GnssLocationListener() {
+            @Override
+            public void onQH15GnssLocation(EQH15SPType type, QH15SecurityProtectionModel model) {
+                if (type == EQH15SPType.REQ) {
+                    // 设备索取位置：获取当前定位后调用 pushQH15GnssLocationData 回推
+                } else if (type == EQH15SPType.PUSH) {
+                    // 设备推送实时位置，model.gnssState==EFFECTIVE_LOCATION且坐标非0时刷新UI
+                }
+            }
+        });
+```
+
+#### 辅助信息配置（可提升设备定位速度与精准度）
+
+###### 前提
+
+设备已连接
+
+###### 接口
+
+```java
+ /***
+     * <ul>
+     *     <li style="color:#1055d2">QH15 family guardian: push the location data to the device (assistance information configuration, which can improve the device positioning speed and accuracy)</li>
+     *     <li><br/></li>
+     *     <li style="color:#555555">QH15亲情守护：辅助信息配置，（可提升设备定位速度与精准度）。典型流程：收到 EQH15SPType.REQ -> APP获取当前定位 -> 组 QH15SecurityProtectionModel 调用本接口回推</li>
+     * </ul>
+     * @param model
+     * <ul>
+     *    <li>the location data model, gnssState must be a valid value</li>
+     *    <li>位置数据模型（gnssState 必填有效值）</li>
+     * </ul>
+     * @param bleWriteResponse
+     * <ul>
+     *    <li>the response of write oprate,if reponse code equals Code.REQUEST_SUCCESS  means write cmd success,otherwise means write cmd fail</li>
+     *    <li>写入操作的监听</li>
+     * </ul>
+     */
+    public void pushQH15GnssLocationData(QH15SecurityProtectionModel model, IBleWriteResponse bleWriteResponse)
+```
+
+###### 参数解释
+
+| 参数名           | 类型                        | 描述                                 |
+| ---------------- | --------------------------- | ------------------------------------ |
+| model            | QH15SecurityProtectionModel | 位置数据模型（gnssState 必填有效值） |
+| bleWriteResponse | IBleWriteResponse           | 写入操作的监听                       |
+
+**示例代码**
+
+```java
+// 设备请求位置 -> APP定位后回推
+QH15SecurityProtectionModel model = new QH15SecurityProtectionModel(-128, 22.54900, 113.94521, EQH15SecurityProtectionState.EFFECTIVE_LOCATION, 0);
+VPOperateManager.getInstance().pushQH15GnssLocationData(model, writeResponse);
+```
+
+
 
 ## 设备控制功能
 
